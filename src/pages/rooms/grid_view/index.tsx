@@ -31,9 +31,8 @@ export default function GridView({ roomStages, className }: {
 
                         <div className="grid grid-cols-4 gap-3">
                             { rooms.map((room) => (
-                                <RoomBox key={room.id}
-                                    room={room} className="cursor-pointer hover:scale-102"
-                                    onClick={() => addPopup(['ROOM', room.id])}
+                                <RoomBox key={room.id} room={room} onClick={() => addPopup(['ROOM', room.id])}
+                                    className={twMerge("cursor-pointer hover:scale-102", room.customer ? "shadow-md" : "opacity-50")}
                                 />
                             )) }
                         </div>

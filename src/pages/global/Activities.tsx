@@ -1,10 +1,10 @@
 'use client'
 
+import React from "react";
 import { twMerge } from "tailwind-merge";
 import { useAnalysis } from "../../hooks/useAnalysis";
 import { useVisual } from "../../hooks/useVisual";
 import { colors } from "../../types";
-import { getString } from "../../tools";
 
 import SectionBox, { Title } from "../../components/SectionBox";
 import ActivityBox from "../../components/ActivityBox";
@@ -21,9 +21,22 @@ export default function ActivitySection({ className }: {
   const { addPopup } = useVisual();
   const { analysis } = useAnalysis();
 
+  const IssuedRooms = React.useCallback(() => {
+    return (
+      <div className="rounded text-yellow-800 border-1 px-2 py-[2px] cursor-pointer"
+        onClick={() => addPopup(['BEDROOM', 'issue'])}>
+        {analysis.critics.length} chambres nécéssitent votre attention
+      </div>
+    );
+  }, [analysis, addPopup]);
+
   return (
-    <SectionBox className={twMerge("", className)}>
-      <Title icon={<FaRegCalendarAlt size={20} />}>Activités du jour</Title>
+    <SectionBox className={twMerge("", className)} top={
+      <Title icon={<FaRegCalendarAlt size={20} />}
+        right={ (analysis.critics.length > 0) && <IssuedRooms /> }>
+        Activités du jour
+      </Title>
+    }>
 
       <div className="flex flex-row items-center gap-1">
         <ActivityBox
@@ -31,7 +44,7 @@ export default function ActivitySection({ className }: {
           value={analysis.powered.length}
           name="Chambres" subName="alimentées"
           color={colors.powered}
-          onClick={() => addPopup(['BEDROOM'])}
+          onClick={() => addPopup(['BEDROOM', 'powered'])}
         />
         <ActivityBox
           icon={ <div className="flex flex-row">
@@ -42,17 +55,14 @@ export default function ActivitySection({ className }: {
           value={analysis.solded.length}
           name="Chambres" subName="vendues"
           color={colors.sold}
-          onClick={() =>  addPopup(['BEDROOM'])}
+          onClick={() =>  addPopup(['BEDROOM', 'solded'])}
         />
         <ActivityBox
           icon={<IoBed size={35} />}
           value={analysis.available.length}
           name="Chambres" subName="disponibles"
           color={colors.free+"60"}
-          onClick={() =>  addPopup(['BEDROOM'])}
-          infobulle={analysis.issues.length > 0 && <MdWarning
-            title={`${getString(analysis.issues.length)} chambre(s) sont problématiques`}
-            className="text-yellow-600" />}
+          onClick={() =>  addPopup(['BEDROOM', 'free'])}
         />
         <ActivityBox
           icon={<MdCleaningServices size={30} />}
@@ -60,9 +70,9 @@ export default function ActivitySection({ className }: {
           name="Chambres" subName="à néttoyer"
           color={colors.cleaning}
           onClick={() =>  addPopup(['CLEANING'])}
-          infobulle={analysis.cleaning.obsolets.length > 0 && <MdWarning
-            title="Certaines chambres sont obsolètes"
-            className="text-yellow-600" />}
+          infobulle={analysis.cleaning.obsolets.length > 0 && (
+            <MdWarning title="Certaines chambres sont obsolètes" className="text-yellow-600" />
+          ) }
         />
         <ActivityBox
           icon={<FaCalendarAlt size={30} />}

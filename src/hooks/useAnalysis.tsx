@@ -41,6 +41,7 @@ export type AnalysisContext = {
     analysis: AnalysisType;
     bedRooms: BedRoom.Map;
     bedRoomTab: BedRoom.Type[];
+    bedRoomStages: [string, BedRoom.Type[]][],
     updateBedRoom: (roomId: BedRoom.Id, props: Partial<BedRoom.Type>) => void;
     isObsolet: (roomId: string) => boolean,
     
@@ -50,7 +51,7 @@ export type AnalysisContext = {
 
 export function AnalysisProvider({ children }: { children: React.ReactNode }) {
     const {
-        bedroom_table, bedroom_categories,
+        bedroom_table, bedroom_categories, issue_book,
         cleaning_book, customer_book, reservation_book, restaurant_book,
     } = useDataContext();
 
@@ -60,6 +61,12 @@ export function AnalysisProvider({ children }: { children: React.ReactNode }) {
         return Object.values(bedRooms)
             .sort( (a, b) => parseInt(a.name) - parseInt(b.name) );
     }, [bedRooms]);
+
+    const bedRoomStages = React.useMemo(() => {
+        return Object.entries(
+            Object.groupBy(bedRoomTab, room => room.stage)
+        );
+    }, [bedRoomTab]);
 
     const updateBedRoom = React.useCallback((
         roomId: BedRoom.Id,
@@ -110,17 +117,18 @@ export function AnalysisProvider({ children }: { children: React.ReactNode }) {
         setBedRooms(bedRooms => Object.fromEntries( bedroom_table.list.map(room => {
             const cleaning = cleaning_book.getRoomId(room.id, clean => !clean.done) ?? null;
             const lastClean = room.lastClean?.id ? room.lastClean : null;
-            const customer = customer_book.getRoomId(room.id, client => !client.end) ?? null;
+            const customer = customer_book.getRoomId(room.id, customer => !customer.end) ?? null;
             const roomRestos = restaurant_book.list.filter(({ customer }) => customer?.room_id === room.id);
-            const res: BedRoom.Type = {
-                ...(bedRooms[room.id] ?? {}), ...room,
+            const issues = issue_book.getRooms(room.id);
+            let res: BedRoom.Type = bedRooms[room.id] ?? { };
+            res = { ...res, ...room, issues,
                 cleaning, lastClean, clean: cleaning ?? lastClean,
                 customer: customer ? { ...customer, restaurant: roomRestos, } : null,
                 booked: isBookedToday(room.id),
             }
             return [ room.id, res ];
         }) ) as BedRoom.Map );
-    }, [bedroom_table, cleaning_book, customer_book, isBookedToday, restaurant_book]);
+    }, [bedroom_table, issue_book, cleaning_book, customer_book, isBookedToday, restaurant_book]);
 
 
 
@@ -130,7 +138,7 @@ export function AnalysisProvider({ children }: { children: React.ReactNode }) {
         const solded = bedRoomTab.filter(room => room.customer);
         const checkOut = bedRoomTab.filter(room => !room.customer);
         const bookeds = bedRoomTab.filter(room =>  isBookedToday(room.id) );
-        const issues = bedRoomTab.filter(room => room.issue?.priority === 'high');
+        const issues = bedRoomTab.filter(room => room.issues.some(issue => issue.priority === 'high')); // room.issue?.priority === 'high');
         const obsolets = bedRoomTab.filter(room => isObsolet(room.id));
         const critics = unifyIds([issues, obsolets]);
 
@@ -170,7 +178,7 @@ export function AnalysisProvider({ children }: { children: React.ReactNode }) {
     return (
         <analysisContext.Provider value={{
             analysis,
-            bedRooms, bedRoomTab,
+            bedRooms, bedRoomTab, bedRoomStages,
             updateBedRoom, isObsolet,
             isBookedToday, getBookedPeriod,
         }}> { children }

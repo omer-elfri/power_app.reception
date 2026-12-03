@@ -98,7 +98,7 @@ function Status({ room:bedRoom }: {
   if (!bedRoom.clean)
     return "...";
   if (bedRoom.cleaning)
-    return <div className={twMerge("bg-blue-300/20 border-blue-800 text-blue-900", style)}>en cours</div>
+    return <div className={twMerge("bg-blue-300/20 border-blue-800 text-blue-900", style)}>{bedRoom.cleaning.start ? "en cours" : "à néttoyer"}</div>
   if (isObsolet(bedRoom.id))
     return <div className={twMerge("bg-red-300/20 border-red-800 text-red-900", style)}>sale</div>
   return <div className={twMerge("bg-green-300/20 border-green-800 text-green-900", style)}>propre</div>

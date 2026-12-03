@@ -21,7 +21,7 @@ export default function RestaurationSection({ className }: {
   return (
     <SectionBox className={twMerge("gap-0", className)}
       top={<Title icon={<RiServiceBellLine size={22} />} right={getString(restaurant_book.list.length)}>Restauration</Title>}
-      bottom={<SeeMore value="Voir tout" onClick={() => addPopup(['RESTAURANT'])} />}>
+      bottom={<SeeMore value="Voir tout" className="text-gray-500" onClick={() => addPopup(['RESTAURANT'])} />}>
 
       <NoElem list={restaurant} Icon={RiServiceBellLine} text="Vide" bar={true}>
 

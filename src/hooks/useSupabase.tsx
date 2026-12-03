@@ -4,16 +4,16 @@ import { SupabaseSelect, SupabaseSlt } from "./useBook";
 
 import { TableId } from "../types";
 import { supabase } from "../tools/supabase";
-import { parseDates } from "../tools/date";
+import { parseDates, strToDate } from "../tools/date";
 import { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
-type ObsoletStatus = 'loading' | 'failed' | 'done';
+type ObsoletStatus = 'loading' | 'local' | 'failed' | 'done';
 
 export type SupabaseContext<R> = {
     datas: R[],
     obsolet: ObsoletStatus | null,
     getId: (id: string | number) => R | null,
-    read: () => Promise<R[]>,
+    read: () => Promise<R[] | null>,
     add: (newDatas: Omit<R, 'id'>) => Promise<R>,
     update: (id: string | number, updatedDatas: Partial<R>) => Promise<R>,
 };
@@ -35,18 +35,27 @@ export function useSupabase<R extends { id: string | number}>(
     const [datas, setDatas] = React.useState<R[]>([]);
     const { online, setLoading, } = useVisual();
 
-    const read = React.useCallback(async (): Promise<R[]> => {
+    const read = React.useCallback(async (): Promise<R[] | null> => {
+        if (obsolet === 'loading' ||
+            obsolet === 'done') return null;
+
         return await manager(async () => {
             setObsolet('loading');
             const { data, error } = await filter( supabase.from(tableId) );
-            if (error) throw Error(`Get à échoué: ${error.message} !`);
-            console.log("get ", tableId);
+            if (error) {
+                setObsolet('failed');
+                console.log(tableId, 'X');
+                throw Error(`Get à échoué: ${error.message} !`);
+            }
             setObsolet('done');
+
+            console.log("get ", tableId);
             const res = parseDates(data) as any[];
+            localStorage.setItem(tableId, JSON.stringify(res));
             setDatas(res);
             return res;
         });
-    }, []);
+    }, [obsolet]);
 
     React.useEffect(() => { // realtime
         const channels = [tableId, ...listenTables]
@@ -57,13 +66,21 @@ export function useSupabase<R extends { id: string | number}>(
                     schema: 'public',
                     table: tableId2,
                 }, payload => {
-                    onChange?.(payload);
+                    if (tableId2 === tableId)
+                        onChange?.(payload);
                     read();
                 })
                 .subscribe()
             );
         return () => channels
             .forEach(supabase.removeChannel);
+    }, []);
+
+    React.useEffect(() => { // get local datas
+        const str = localStorage.getItem(tableId) ?? "[]";
+        const localDatas = strToDate<R[]>(str);
+        setDatas(localDatas);
+        setObsolet('local');
     }, []);
 
     React.useEffect(() => { // get when online & failed
@@ -74,7 +91,7 @@ export function useSupabase<R extends { id: string | number}>(
         handler: () => Promise<any>,
     ): Promise<any> => {
         try {
-            console.log("... ", tableId);
+            console.log("...", tableId);
             const res = await handler();
             setLoading(false);
             return res;

@@ -37,7 +37,7 @@ export default function RestoGroup({ restos, className, subClassName, onClick }:
         <RestoLine key={resto.id} resto={resto} subClassName={twMerge("", subClassName)} />
       )) }
 
-      <AsideDiv className="self-end" subClassName="flex-row">
+      <AsideDiv className="self-end bg-white" subClassName="flex-row">
         <span className="text-[13px] text-gray-600">{formatPrice(paidPrice)}</span>{" / "}
         <span className="">{formatPrice(totalPrice)}</span>
       </AsideDiv>

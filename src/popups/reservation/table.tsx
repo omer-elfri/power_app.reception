@@ -40,7 +40,7 @@ export default function BookingInfos({ searchText, className }: {
   const reservationList = Object.entries(dateReservations)
     .sort(([date1], [date2]) => new Date(date1).getTime() - new Date(date2).getTime());
 
-  const gridStyle = "grid grid-cols-[50px_20px_2fr_1fr_1fr] gap-3 px-2 py-1 text-center";
+  const gridStyle = "grid grid-cols-[50px_20px_2fr_1fr_1fr] items-center gap-3 px-2 py-1 text-center";
 
   return (
     <div className={twMerge("flex flex-col gap-3 overflow-auto \
@@ -68,11 +68,11 @@ export default function BookingInfos({ searchText, className }: {
               { room_rsvs?.map(rsv =>
                 <AsideDiv key={rsv.id} className="py-1">
 
-                  <div className={twMerge("cursor-pointer hover:bg-blue-300/10", gridStyle)}
+                  <div className={twMerge("cursor-pointer hover:bg-blue-300/10 rounded", gridStyle)}
                     onClick={() => setBookId(bookId => bookId !== rsv.id ? rsv.id : null)}>
                     <p className="text-left">{getTime(rsv.created_date)}</p>
                     <p className="text-black text-[12px] a" onClick={() => addPopup(['ROOM', rsv.room_id])}>{rsv.room_id}</p>
-                    <p className="uppercase">{rsv.name}</p>
+                    <p className="uppercase">{rsv.name.toUpperCase()}</p>
                     <p>{getFrenchDate(rsv.start_date).slice(0,6)}</p>
                     <p>{rsv.end_date ? getFrenchDate(rsv.end_date).slice(0,6) : "..."}</p>
                   </div>

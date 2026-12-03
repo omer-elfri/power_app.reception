@@ -1,5 +1,4 @@
-import { CleanType, CustomerType, ReservationType, RestaurantType } from "./types";
-import { PriorityId } from "./index";
+import { CleanType, CustomerType, IssueType, ReservationType, RestaurantType } from "./types";
 import { TypeWithTrace } from "../hooks/useBook";
 import { ConfigType } from "../hooks/useConfig";
 
@@ -19,14 +18,9 @@ namespace BedRoom {
             id: BedRoom.Category.Id,
             name: string,
             price: number,
+            mid_price: number | null,
             option: 'VENT' | 'CLIM',
         };
-    }
-
-    export type IssueType = {
-        date: Date,
-        priority: PriorityId,
-        message: string,
     }
 
     export type RoomData = {
@@ -34,7 +28,7 @@ namespace BedRoom {
         name: string,
         category_id: BedRoom.Category.Id,
         stage: BedRoom.StageId,
-        issue: BedRoom.IssueType | null,
+        issues: IssueType[],
         description?: string,
     }
 

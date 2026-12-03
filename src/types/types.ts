@@ -1,11 +1,19 @@
-import { Id, Sex } from '.';
+import { Id, PriorityId, Sex } from '.';
 import { TypeWithTrace } from '../hooks/useBook';
 import BedRoom from './bedroom';
 import Employer from './employer';
 
+
+export type IssueType = {
+    priority: PriorityId,
+    message: string,
+}
+
+
 export type CleanType = {
     valet_id: Employer.Id,
 
+    start?: Date,
     done?: Date,
     valet?: Employer.Type,
 }
@@ -13,7 +21,6 @@ export type CleanType = {
 
 export type CustomerType = {
     name: string,
-    price: number,
     actions: CheckInType[],
 
     sexe?: Sex,
@@ -29,13 +36,16 @@ export type CheckInType = {
     room_id: BedRoom.Id,
 } & ({
     status: 'CHECK_IN',
+    price: number,
     datas: { customer: Omit<CustomerType, 'actions'> },
 } | {
     status: 'CHECK_UPDATE',
     datas: Partial<CustomerType>,
 } | {
     status: 'CHECK_MOVE',
-    datas: { fromRoomId: BedRoom.Id },
+    price: number,
+    fromRoomId: BedRoom.Id,
+    description?: string,
 } | {
     status: 'CHECK_OUT',
     datas?: never,
@@ -54,6 +64,7 @@ export type RestaurantType = {
     customer_id: Id,
     article: string,
     price: number,
+    quantity: number,
     paid: boolean,
 
     customer?: TypeWithTrace<CustomerType>,

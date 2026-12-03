@@ -44,7 +44,7 @@ function OngletDiv1<T extends string>({
     return (
       <div key={elem.key} className={twMerge(
           "flex flex-row gap-2 items-center text-[12px] px-3 py-2 rounded cursor-pointer border-1 border-gray-400 text-gray-600",
-          onglet.key === elem.key ? twMerge("bg-blue-500 text-white", elem.style, elem.tabStyle) : "black hover:bg-blue-400/20")}
+          onglet.key === elem.key ? twMerge("bg-blue-500 text-white", elem.style, elem.tabStyle) : "black hover:bg-white/50")}
         onClick={() => { !elem.disabled ? setOnglet(elem) : undefined }}>
         { elem.icon }
         <div className='flex-1'>{ elem.value ?? elem.key }</div>

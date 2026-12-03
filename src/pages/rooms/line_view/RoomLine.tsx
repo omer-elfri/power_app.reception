@@ -2,8 +2,8 @@ import { twMerge } from "tailwind-merge";
 import BedRoom from "../../../types/bedroom";
 
 import { CleaningState, CustomerState } from "../../../components/RoomStatus";
+import IssueIcon from "../../../components/IssueIcon";
 import { HiLightningBolt } from "react-icons/hi";
-import { MdError, MdWarning } from "react-icons/md";
 
 export default function RoomLine({ room:bedRoom, className }: {
     room: BedRoom.Type,
@@ -40,16 +40,10 @@ export default function RoomLine({ room:bedRoom, className }: {
                 <CustomerState room={bedRoom} />
             </div>
 
-            <div className="flex flex-row justify-end">
-                {
-                    (bedRoom.issue?.priority === 'high') ? 
-                        <MdError size={15} className="text-red-600" /> :
-                    (bedRoom.issue?.priority === 'medium') ?
-                        <MdWarning size={15} className="text-yellow-600" /> :
-                    (bedRoom.issue?.priority === 'low') ?
-                        <MdWarning size={15} className="text-yellow-600" /> :
-                    null
-                }
+            <div className="flex flex-row flex-wrap gap-1 justify-end">
+                { bedRoom.issues.map(issue => (
+                    <IssueIcon priority={issue.priority} size={15} />
+                )) }
             </div>
 
         </div>

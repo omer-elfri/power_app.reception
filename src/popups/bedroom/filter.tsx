@@ -7,6 +7,7 @@ import { getString, normalizeSearch } from "../../tools";
 import { FilterOption } from ".";
 import { AsideDiv } from "../../components/AsideDiv";
 import { useVisual } from "../../hooks/useVisual";
+import { useAnalysis } from "../../hooks/useAnalysis";
 
 export default function RoomFilter({ searchText, status, rooms, className, setRoomFiltered }: {
   searchText: string,
@@ -16,6 +17,7 @@ export default function RoomFilter({ searchText, status, rooms, className, setRo
   setRoomFiltered: (rooms: BedRoom.Type[]) => void,
 }) {
   const { switchPopup } = useVisual();
+  const { isObsolet } = useAnalysis();
 
   const bedRoomFiltered = React.useMemo<BedRoom.Type[]>(() => {
     return rooms.filter(room => {
@@ -37,7 +39,7 @@ export default function RoomFilter({ searchText, status, rooms, className, setRo
     'booked': bedRoomFiltered.filter(room => !!room.booked),
     'cleaning': bedRoomFiltered.filter(room => !!room.cleaning),
     'free': bedRoomFiltered.filter(room => !room.customer),
-    'issue': bedRoomFiltered.filter(room => !!room.issue),
+    'issue': bedRoomFiltered.filter(room => room.issues.length > 0 || isObsolet(room.id)),
   }), [bedRoomFiltered]);
 
   React.useEffect(() => {
@@ -69,7 +71,7 @@ export default function RoomFilter({ searchText, status, rooms, className, setRo
       <FilterSelect label="powered" value="Alimentées" nb={analysis.powered.length} style="bg-red-600" />
       <FilterSelect label="booked" value="Réservées" nb={analysis.booked.length} style="bg-purple-600" />
       <FilterSelect label="cleaning" value="En néttoyages" nb={analysis.cleaning.length} style="bg-blue-600" />
-      <FilterSelect label="issue" value="En pannes" nb={analysis.issue.length} style="bg-blue-600" />
+      <FilterSelect label="issue" value="Critiques" nb={analysis.issue.length} style="bg-blue-600" />
     </AsideDiv>
   );
 }

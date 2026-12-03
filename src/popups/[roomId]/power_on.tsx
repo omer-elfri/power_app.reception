@@ -1,17 +1,17 @@
 'use client'
 
 import { twMerge } from "tailwind-merge";
-import { useRequest } from "../../../hooks/useRequest";
-import BedRoom from "../../../types/bedroom";
-import { colors } from "../../../types";
+import { useRequest } from "../../hooks/useRequest";
+import { colors } from "../../types";
+import { useBedRoom } from ".";
 
-import MyButton from "../../../components/MyButton";
+import MyButton from "../../components/MyButton";
 import { HiLightningBolt } from "react-icons/hi";
 
-export default function PowerOn({ room:bedRoom, className }: {
-    room: BedRoom.Type,
+export default function PowerOn({ className }: {
     className?: string,
 }) {
+    const bedRoom = useBedRoom();
     const { switch_power } = useRequest();
     return (
         <div className={twMerge("flex flex-row items-center gap-2 \

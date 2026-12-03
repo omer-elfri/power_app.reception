@@ -5,15 +5,17 @@ import { useAuth } from "./useAuth";
 import { LocalBook, TypeWithTrace, useLocalData } from "./useBook";
 import { Config, ConfigType, useConfig } from "./useConfig";
 
-import { CleanType, CustomerType, ReservationType, RestaurantType } from "../types/types";
+import { IssueType, CleanType, CustomerType, ReservationType, RestaurantType } from "../types/types";
 import BedRoom from "../types/bedroom";
 import { supabase } from "../tools/supabase";
 import { sendNotification } from "@tauri-apps/plugin-notification";
+import { getDate } from "../tools/date";
 
 type DataContextType = {
     bedroom_table: Config<BedRoom.Type>,
     bedroom_categories: ConfigType<BedRoom.Category.Type>[],
 
+    issue_book: LocalBook<IssueType>,
     cleaning_book: LocalBook<CleanType>,
     customer_book: LocalBook<CustomerType>,
     reservation_book: LocalBook<ReservationType>,
@@ -40,34 +42,26 @@ export function DataProvider({ children }: {
     }, [bedroom_table.list]);
 
 
+    const issue_book = useLocalData<IssueType>('issue_book');
+
     const cleaning_book = useLocalData<CleanType>('cleaning_book', {
         filter: table => table.select(`*,valet:cleaning_valet(*)`),
         listenTables: [ 'employer_table' ],
         onChange: payload => {
-            const oldLine = payload.old as TypeWithTrace<CleanType>;
-            const newLine = payload.new as TypeWithTrace<CleanType>;
-            const valet = employer_table.getId(newLine.id);
-            switch (payload.eventType) {
-                case 'INSERT':
-                    sendNotification({ title: `Entretien CH ${newLine.room_id}`,
-                        body: `Attribué à ${valet ? valet.sexe+" "+valet?.name : "..."}.`, });
-                    break;
-                case 'UPDATE':
-                    if (newLine.done) {
-                        sendNotification({ title: `Entretien ${oldLine.room_id} terminé`,
-                            body: `L'entretien est terminée par ${valet ? `${valet.sexe} ${valet.name}` : '...'}.`, });
-                    } else if (newLine.cancel_date) {
-                        sendNotification({ title: `Entretien ${oldLine.room_id} annulé`,
-                            body: `L'entretien est annulé.`, });
-                    } else {
-                        sendNotification({ title: "Entretien ${oldLine.room_id} modifié",
-                            body: `L'entretien à été modifiée.`, });
-                    }
-                    break;
-                case 'DELETE':
-                    sendNotification({ title: "Entretien ${oldLine.room_id} supprimé",
-                        body: `L'entretien de la chambre à été définitivement supprimé.`, });
-                    break;
+            const line = (payload.eventType === 'INSERT' ? payload.new : payload.old) as TypeWithTrace<CleanType>;
+            const body = `CH ${line.room_id} - ${line.valet?.sexe} ${line.valet?.name} du ${getDate(line.created_date)}`;
+            const event =
+                (payload.eventType === 'INSERT') ? "NEW" :
+                (payload.eventType === 'DELETE') ? "DELETED" :
+                (line.done) ? "DONE" :
+                (line.cancel_date) ? "CANCELED" :
+                (payload.eventType === 'UPDATE') ? "UPDATED" : null;
+            switch (event) {
+                case 'NEW': sendNotification({ title: "Entretien ajouté", body }); break;
+                case 'DONE': sendNotification({ title: "Entretien terminé", body }); break;
+                case 'UPDATED': sendNotification({ title: "Entretien modifié", body }); break;
+                case 'CANCELED': sendNotification({ title: "Entretien annulé", body }); break;
+                case 'DELETED': sendNotification({ title: "Entretien supprimé", body }); break;
             }
         },
     });
@@ -91,29 +85,20 @@ export function DataProvider({ children }: {
         filter: () => supabase.rpc('get_active_restaurants'),
         listenTables: [ 'customer_book' ],
         onChange: payload => {
-            const oldLine = payload.old as TypeWithTrace<RestaurantType>;
-            const newLine = payload.new as TypeWithTrace<RestaurantType>;
-            switch (payload.eventType) {
-                case 'INSERT':
-                    sendNotification({ title: `Nouvelle restauration CH ${newLine.room_id}`,
-                        body: `Commande de << ${newLine.article} >>.`, });
-                    break;
-                case 'UPDATE':
-                    if (newLine.paid) {
-                        sendNotification({ title: `Restauration ${newLine.id} CH ${newLine.room_id} soldée`,
-                            body: `La commande << ${newLine.article} >> de la chambre ${newLine.room_id} à été soldée.`, });
-                    } else if (newLine.cancel_date) {
-                        sendNotification({ title: `Restauration ${newLine.id} CH ${newLine.room_id} annulée`,
-                            body: `La commande << ${oldLine.article} >> de la chambre ${oldLine.room_id} à été annulée.`, });
-                    } else {
-                        sendNotification({ title: `Restauration ${newLine.id} CH ${newLine.room_id} modifiée`,
-                            body: `La commande << ${oldLine.article} >> de la chambre ${oldLine.room_id} à été modifiée.`, });
-                    }
-                    break;
-                case 'DELETE':
-                    sendNotification({ title: "Restauration supprimée",
-                        body: `La commande << ${oldLine.article} >> de la chambre ${oldLine.room_id} à été définitivement supprimée.`, });
-                    break;
+            const line = (payload.eventType === 'INSERT' ? payload.new : payload.old) as TypeWithTrace<RestaurantType>;
+            const body = `CH ${line.room_id} - ${line.article} (${line.quantity}) du ${getDate(line.created_date)}`;
+            const event =
+                (payload.eventType === 'INSERT') ? "NEW" :
+                (payload.eventType === 'DELETE') ? "DELETED" :
+                (line.paid) ? "PAID" :
+                (line.cancel_date) ? "CANCELED" :
+                (payload.eventType === 'UPDATE') ? "UPDATED" : null;
+            switch (event) {
+                case 'NEW': sendNotification({ title: "Nouvelle restauration", body }); break;
+                case 'PAID': sendNotification({ title: "Restauration soldée", body }); break;
+                case 'UPDATED': sendNotification({ title: `Restauration modifiée`, body }); break;
+                case 'CANCELED': sendNotification({ title: `Restauration annulée`, body }); break;
+                case 'DELETED': sendNotification({ title: `Restauration supprimée`, body }); break;
             }
         },
     });
@@ -126,6 +111,7 @@ export function DataProvider({ children }: {
     React.useEffect(() => { // get books if authentificated
         if (logged) {
             bedroom_table.read();
+            issue_book.read();
             cleaning_book.read();
             customer_book.read();
             reservation_book.read();
@@ -139,6 +125,7 @@ export function DataProvider({ children }: {
             bedroom_table,
             bedroom_categories,
 
+            issue_book,
             cleaning_book,
             customer_book,
             restaurant_book,

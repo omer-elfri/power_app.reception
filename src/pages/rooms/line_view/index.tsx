@@ -9,7 +9,7 @@ import RoomLine from "./RoomLine";
 import NoElem from "../../../components/NoElem";
 import { BiBed } from "react-icons/bi";
 
-const gridStyle = "grid grid-cols-[30px_70px_40px_1fr_80px_1fr_60px_20px] items-center gap-x-3 px-2";
+const gridStyle = "grid grid-cols-[30px_80px_40px_1fr_80px_1fr_60px_20px] items-center gap-x-3 px-2";
 
 export default function LineView({ roomStages, className }: {
     roomStages: [string, BedRoom.Type[]][],
@@ -33,8 +33,8 @@ export default function LineView({ roomStages, className }: {
             </SectionBox>
 
             <NoElem list={roomStages}
-                Icon={BiBed} size={80} text="Aucune correspondance"
-                className="p-2 h-120 text-[13px]">
+                Icon={BiBed} size={60} text="Aucune correspondance"
+                className="p-2 h-100 text-[13px]">
                 
                 { roomStages.map(([stage, rooms]) => (
                     <div key={stage} className="flex flex-col gap-3">
@@ -51,7 +51,7 @@ export default function LineView({ roomStages, className }: {
                                     <div key={room.id} className={twMerge("shadow last:shadow-none cursor-pointer hover:bg-blue-200/20 py-1",
                                         (room.connected || true) ? "" : "opacity-50")} onClick={()=>addPopup(['ROOM', room.id])}>
                                         <RoomLine room={room} className={twMerge("[&>*]bg-red-400 \
-                                            hover:scale-95 animate-1 transition-transform duration-500 ease-in-out py-2", gridStyle)}
+                                            hover:scale-98 animate-1 transition-transform duration-500 ease-in-out py-2", gridStyle)}
                                         />
                                     </div>
                                 )) }

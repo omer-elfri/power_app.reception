@@ -7,7 +7,7 @@ export default function LabelValue({ label, className, children }: {
   children?: React.ReactNode,
 }) {
   return (
-    <div className={twMerge('flex flex-row justify-between', className)}>
+    <div className={twMerge('flex flex-row justify-between gap-2', className)}>
       <label className='!text-[10px] text-gray-600'>{label}</label>
       <span className='text-[11px]'>{children}</span>
     </div>

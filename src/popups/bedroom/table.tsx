@@ -4,6 +4,7 @@ import React from "react";
 import { twMerge } from "tailwind-merge";
 import { useVisual } from "../../hooks/useVisual";
 import { useAnalysis } from "../../hooks/useAnalysis";
+import { colors } from "../../types";
 import BedRoom from "../../types/bedroom";
 import { getFrenchDate } from "../../tools/date";
 
@@ -16,9 +17,8 @@ import { IoWarning } from "react-icons/io5";
 import { GiBroom } from "react-icons/gi";
 import { HiLightningBolt } from "react-icons/hi";
 import { MdDangerous } from "react-icons/md";
-import { BiBed } from "react-icons/bi";
-import { colors } from "../../types";
 import { FaCalendarAlt } from "react-icons/fa";
+import { BiBed } from "react-icons/bi";
 
 export default function RoomTable({ roomFiltered, className, gridStyle }: {
   roomFiltered: BedRoom.Type[],
@@ -111,9 +111,15 @@ function RoomLine({ room:bedRoom, className }: {
 
       <div className="">
         { isObsolet(bedRoom.id) && <IoWarning size={15} className="text-yellow-700" /> }
-        { bedRoom.issue?.priority === 'low' && <IoWarning size={15} className="text-yellow-700" /> }
-        { bedRoom.issue?.priority === 'medium' && <IoWarning size={15} className="text-red-700" /> }
-        { bedRoom.issue?.priority === 'high' && <MdDangerous size={15} className="text-red-700" /> }
+        { bedRoom.issues.map((issue, i) => (
+          <React.Fragment key={i}>
+            { issue.priority === 'low' ? <IoWarning size={15} className="text-yellow-700" />
+            : issue.priority === 'medium' ? <IoWarning size={15} className="text-red-700" />
+            : issue.priority === 'high' ? <MdDangerous size={15} className="text-red-700" />
+            : null }
+          </React.Fragment>
+          
+        )) }
       </div>
 
     </div>

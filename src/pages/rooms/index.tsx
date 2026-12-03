@@ -13,7 +13,7 @@ export type FormType = 'line' | 'grid';
 
 export default function RoomsPage() {
     const { bedRoomTab } = useAnalysis();
-    const [form, setForm] = React.useState<FormType>('line');
+    const [form, setForm] = React.useState<FormType>('grid');
     const [filteredRooms, setFilteredRooms] = React.useState(bedRoomTab);
 
     const roomStages = React.useMemo(() => {

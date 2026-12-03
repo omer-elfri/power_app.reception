@@ -33,7 +33,7 @@ export default function EntretienSection({ className }: {
   return (
     <SectionBox className={twMerge("max-h-[650px]", className)}
         top={<Title icon={<MdOutlineCleaningServices size={16} />} right={getString(todayCleaning.length)}>Entretiens</Title>}
-        bottom={<SeeMore value="Voir tout" onClick={() => addPopup(['CLEANING'])} />}>
+        bottom={<SeeMore value="Voir tout" className="text-gray-500" onClick={() => addPopup(['CLEANING'])} />}>
 
         <NoElem list={todayCleaning} Icon={PiBroom} text="Vide" bar={true}>
           <table className="flex flex-col text-gray-600">

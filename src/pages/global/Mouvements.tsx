@@ -26,7 +26,7 @@ export default function MouvementSection({ className }: {
   return (
     <SectionBox className={twMerge("", className)}
       top={<Title icon={<TbArrowsDoubleNeSw size={20} />} right={getString(customer_book.list.length)}>Mouvements du jour</Title>}
-      bottom={<SeeMore value="Toutes les chambres" onClick={() => addPopup(['BEDROOM'])} />}>
+      bottom={<SeeMore value="Toutes les chambres" className="text-gray-500" onClick={() => addPopup(['BEDROOM'])} />}>
 
       <div className={`flex flex-col justify-start text-left text-[11px] font-bold h-full`}>
 
@@ -41,8 +41,8 @@ export default function MouvementSection({ className }: {
         {/* <hr className="col-span-full text-gray-400/40 mt-3 mb-1" /> */}
 
         <NoElem list={customer_book.list} Icon={GoPerson} text="Rien à signaler" className="col-span-full">
-          { customer_book.list.map((customer, i) => (
-            <div key={i} className={twMerge("py-[5px] cursor-pointer text-gray-600 group", gridStyle)}
+          { customer_book.list.map(customer => (
+            <div key={customer.id} className={twMerge("py-[5px] cursor-pointer text-gray-600 group", gridStyle)}
               onClick={() => addPopup(['ROOM', customer.room_id])}>
     
               <div className="">{getFrenchDateTime(customer.created_date)}</div>
@@ -84,7 +84,7 @@ function MoveSens({ move }: {
       <span className="ml-1">
         { move.status === 'CHECK_IN' ? "Arrivée"
         : move.status === 'CHECK_UPDATE' ? "Mise à jour"
-        : move.status === 'CHECK_MOVE' ? move.datas.fromRoomId
+        : move.status === 'CHECK_MOVE' ? move.fromRoomId
         : move.status === 'CHECK_OUT' ? "Départ"
         : null }
       </span>
@@ -92,3 +92,4 @@ function MoveSens({ move }: {
   );
 }
 
+''

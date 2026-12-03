@@ -48,13 +48,14 @@ export function Bar({ className }: {
   return <hr className={twMerge("text-gray-400/50", className)} />
 }
 
-export function SeeMore({ onClick, value }: {
+export function SeeMore({ onClick, value, className }: {
   onClick?: () => void,
   value?: string,
+  className?: string,
 }) {
   return (
     <MyButton iconRight={<FaArrowRight />} onClick={onClick}
-      className="bg-transparent border-t-1 text-left text-blue-600 border-gray-500/30 !p-0 !pt-2 !rounded-none hover:scale-100">
+      className={twMerge("bg-transparent border-t-1 text-left text-blue-600 border-gray-500/30 !p-0 !pt-2 !rounded-none hover:scale-100", className)}>
       <span className="">{ value ?? "Tout voir" }</span>
     </MyButton>
   );

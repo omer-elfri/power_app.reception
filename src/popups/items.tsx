@@ -30,28 +30,27 @@ export default function ItemPopup({ onglet, className, subClassName, children }:
     key: 'BEDROOM',
     value: "Chambres",
     rightIcon: getString(analysis.solded.length),
-    tabStyle: "bg-blue-800/20 text-blue-800",
+    tabStyle: "bg-white text-black",
   },{
     key: 'CLEANING',
     value: "Néttoyage",
     rightIcon: getString(analysis.cleaning.total.length),
-    tabStyle: "bg-blue-400/20 text-blue-900",
+    tabStyle: "bg-white text-black",
   },{
     key: 'RESERVATION',
     value: "Réservations",
     rightIcon: getString(reservation_book.list.length),
-    tabStyle: "bg-purple-400/20 text-purple-900",
+    tabStyle: "bg-white text-black",
   },{
     key: 'RESTAURANT',
     value: "Restauration",
     rightIcon: getString(restaurant_book.list.length),
-    tabStyle: "bg-yellow-400/20 text-yellow-900",
+    tabStyle: "bg-white text-black",
   }];
 
   return (
     <PopupBody
       top={<Title bar className="gap-2" right={<>
-        {searchText}
         <input autoFocus placeholder="Rechercher"
           value={searchText}
           onChange={e => setSearchText(e.target.value)}

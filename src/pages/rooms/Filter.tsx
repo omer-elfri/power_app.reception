@@ -39,7 +39,7 @@ export default function FilterSection({ form, setForm, datas, setDatas, classNam
             .filter((room) => { // search
                 const categoryName = room.category.name;
                 const textToSearch = room.id + " " +
-                    (room.customer?.name.toUpperCase() ?? "") + " " +
+                    (room.customer?.name ?? "") + " " +
                     categoryName;
                 const textToSearchFormated = textToSearch.toLowerCase()
                     .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -61,7 +61,7 @@ export default function FilterSection({ form, setForm, datas, setDatas, classNam
                     || status.includes('free') && room.customer
                     || status.includes('cleaning') && !room.cleaning
                     || status.includes('coming') && !room.booked
-                    || status.includes('issue') && !room.issue)
+                    || status.includes('issue') && room.issues.length === 0)// && !room.issue)
                     return false;
                 return true;
             });
@@ -106,17 +106,19 @@ export default function FilterSection({ form, setForm, datas, setDatas, classNam
 
     const right = (
         <div className="flex flex-row gap-x-1">
-            <button className={twMerge("", (form==="line")?"text-white bg-green-600":"bg-gray-300/50")}
-                onClick={() => setForm('line')}> <GiHamburgerMenu /> </button>
-            <button className={twMerge("", (form==="grid")?"text-white bg-blue-600":"bg-gray-300/50")}
-                onClick={() => setForm('grid')}> <FiGrid /> </button>
+            <button className={form === "grid" ? "text-white bg-blue-600" : "bg-gray-300/50"}
+                onClick={() => setForm('grid')}><FiGrid />
+            </button>
+            <button className={form === "line" ? "text-white bg-green-600" : "bg-gray-300/50"}
+                onClick={() => setForm('line')}><GiHamburgerMenu />
+            </button>
         </div>
     );
 
     return (
         <SectionBox className={twMerge("", className)} bottom={<SeeMore onClick={restoreFilter} value="Réinitialiser" />}>
 
-            <Title className="mb-2" right={right}>Filtres</Title>
+            <Title bar className="mb-2" right={right}>Filtres</Title>
 
             <div className="flex flex-col gap-3">
 

@@ -56,8 +56,8 @@ export default function BookingForm({ className, selectedDate, setSelectedDate }
           const rsv = roomBookeds.find(room_rsv => room_rsv.room_id === room.id);
           return ({ k: room.id.toString(), value: `${room.id} ${rsv
               ? " - " + rsv.name.toUpperCase()
-              : room.issue?.priority === 'high' ? " - hors service" : "" }`,
-            disabled: !!rsv || room.issue?.priority === 'high',
+              : room.issues.some(issue => issue.priority === 'high') ? " - hors service" : "" }`,
+            disabled: !!rsv || room.issues.some(issue => issue.priority === 'high'),
           });
         })
       } />
@@ -72,9 +72,9 @@ export default function BookingForm({ className, selectedDate, setSelectedDate }
         className="col-span-full h-25"
       />
 
-      <div className="col-span-full flex flex-row justify-end">
+      <div className="col-span-full flex flex-row justify-end items-center">
         <MyButton name="register" disabled={disabled}
-          className="!py-1 text-white border-1"
+          className="text-white border-1 !py-1"
           style={{ background: colors.coming, borderColor: colors.coming }}>Réserver
         </MyButton>
       </div>

@@ -18,7 +18,7 @@ export default function NetworkStatus({ className }: {
     }, [online]);
 
     return (
-        <div className={twMerge("z-91 fixed bottom-5 left-0 right-0 flex justify-center pointer-events-none", className)}>
+        <div className={twMerge("z-91 fixed bottom-10 left-0 right-0 flex justify-center pointer-events-none", className)}>
             <div className={twMerge(
               "px-5 py-3 min-w-[500px] text-center rounded font-bold uppercase",
               "backdrop-blur-md shadow transition-all duration-500 ease-in-out",

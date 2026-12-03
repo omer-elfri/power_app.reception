@@ -2,22 +2,17 @@
 
 import { twMerge } from "tailwind-merge";
 import { useDataContext } from "../../hooks";
-import { useRequest } from "../../hooks/useRequest";
-import { useVisual } from "../../hooks/useVisual";
 
-import BedRoom from "../../types/bedroom";
 import Employer from "../../types/employer";
 import { getString } from "../../tools";
 import { PersonSex2 } from "../../components/PersonSex";
 
-export default function ValetBox({ roomId:bedRoomId, cleaner, className }: {
-  roomId: BedRoom.Id,
+export default function ValetBox({ cleaner, className, onClick }: {
   cleaner: Employer.Type,
   className?: string,
+  onClick?: () => void,
 }) {
-  const { unPopup } = useVisual();
   const { cleaning_book } = useDataContext();
-  const { clean_room } = useRequest();
 
   const roomsTotal = cleaning_book.getToday()
     .filter(clean => clean.valet_id === cleaner.id);
@@ -25,15 +20,15 @@ export default function ValetBox({ roomId:bedRoomId, cleaner, className }: {
 
   return (
     <div key={cleaner.id}
-      className={twMerge("grid grid-rows-[1fr_auto] gap-2 p-4 bg-white rounded relative animate-1 transition-transform duration-700 ease-in-out hover:scale-105 cursor-pointer", className)}
-      onClick={() => { clean_room(bedRoomId, cleaner.id as Employer.Id); unPopup(); }}>
+      className={twMerge("grid grid-rows-[1fr_auto] gap-2 p-4 pb-2 bg-white rounded relative border-2 border-transparent \
+        animate-1 transition-transform duration-700 ease-in-out", className)} onClick={onClick}>
 
       <div className="grid gris-cols-2 gap-1 w-12 absolute top-3 right-2 text-white p-2 rounded text-center font-bold">
         <p className="text-black bg-green-800/40">{getString(roomsDone.length)}</p>
         <p className="text-white bg-green-800">{getString(roomsTotal.length)}</p>
       </div>
 
-      <div className="flex justify-center items-center min-h-30">
+      <div className="flex justify-center items-center min-h-40">
         <PersonSex2 sexe={cleaner.sexe} size={50} className="text-gray-600" />
       </div>
 

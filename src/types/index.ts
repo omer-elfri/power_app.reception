@@ -25,7 +25,7 @@ export const colors: {[k in StatusId]: string} = {
     restaurant: '#00635b',
     cleaning: '#006a9c',
     issue: '#6a7585',
-    obsolet: '#8a8e01',
+    obsolet: '#c9b823',
 } as const;
 
 export type PopupType =
@@ -35,6 +35,7 @@ export type PopupType =
     [ 'RESTAURANT' ] |
 
     [ 'ROOM', BedRoom.Id ] |
+    [ 'MOVE_ROOM', BedRoom.Id ] |
     [ 'CHECK_IN', BedRoom.Id ] |
     [ 'USER' ] |
     [ 'CHANGE_PASS'] |
@@ -42,7 +43,7 @@ export type PopupType =
 
 
 const tables = [
-    'bedroom_table', 'bedroom_ctg_table', 'employer_table',
+    'bedroom_table', 'bedroom_ctg_table', 'employer_table', 'issue_book',
     'cleaning_book', 'customer_book', 'reservation_book', 'restaurant_book',
 ] as const;
 

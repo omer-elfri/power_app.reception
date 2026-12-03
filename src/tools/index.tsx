@@ -14,11 +14,11 @@ export function uniqueId<T extends Record<string, any>>(
 export function formatPrice(price: number) {
     let res = "";
     for (let tmp = price; tmp > 0; tmp = Math.trunc(tmp/1000)) {
-        let a = tmp % 1000;
-        let aStr = (a === 0) ? "000" : a.toString();
+        const a = tmp % 1000;
+        const aStr = (a === 0) ? "000" : a.toString();
         res = (res === "") ? aStr : aStr + "." + res;
     }
-    return res;
+    return res === '' ? "0" : res;
 }
 
 export function toTab<T extends Record<string, object>>(d: T)

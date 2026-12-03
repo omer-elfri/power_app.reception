@@ -5,6 +5,7 @@ import { Id, TableId } from "../types";
 import BedRoom from "../types/bedroom";
 import { PostgrestFilterBuilder, PostgrestQueryBuilder } from "@supabase/supabase-js";
 import Employer from "../types/employer";
+import { useAuth } from "./useAuth";
 
 export type SupabaseSlt = PostgrestQueryBuilder<any, any, any, TableId, unknown>;
 export type SupabaseSelect = PostgrestFilterBuilder<any, any, any, any[], TableId, unknown, "GET" | "RPC", false>;
@@ -30,29 +31,20 @@ export type LocalBook<R> = {
 
     list: TypeWithTrace<R>[],
     getId: (id: Id) => TypeWithTrace<R> | null,
-    read: () => Promise<R[]>,
+    read: () => Promise<R[] | null>,
     getRoomId: (roomId: BedRoom.Id, and?: (data: TypeWithTrace<R>) => boolean) => TypeWithTrace<R> | null,
     getRooms: (roomId: BedRoom.Id) => TypeWithTrace<R>[],
     getToday: () => TypeWithTrace<R>[];
 }
 
 export function useLocalData<R extends Object>(
-    tableId: TableId, {
-        filter = e => e.select('*'),
-        ...props
-    }: SupabaseObject,
+    tableId: TableId, others?: SupabaseObject,
 ): LocalBook<R> {
-
-    const mySupabase = useSupabase<TypeWithTrace<R>>(tableId, {
-        filter: table => filter(table)
-            .is('cancel_date', null)
-            .order('created_date', { ascending: false }),
-        ...props,
-    });
-
-    const isAuth = () => null;
-    // const { isAuth } = useDataContext();
-    const { datas } = mySupabase;
+    const { isAuth } = useAuth();
+    const mySupabase = useSupabase<TypeWithTrace<R>>(tableId, others ?? {});
+    let { datas } = mySupabase;
+    datas = datas.filter(data => !data.cancel_date)
+        .sort((a, b) => a.created_date.getTime() - b.created_date.getTime());
 
     const getRoomId = React.useCallback((
         roomId: BedRoom.Id,
@@ -82,14 +74,16 @@ export function useLocalData<R extends Object>(
         data: R,
         description?: string,
     ) => {
-        return await mySupabase.add({
+        const res = {
             room_id: roomId,
-            created_by: 0,// isAuth().id,
+            created_by: isAuth().id,
             created_date: new Date(),
             cancel_date: null,
             cancel_by: null,
             description, ...data,
-        } as Omit<TypeWithTrace<R>, 'id'>);
+        } as Omit<TypeWithTrace<R>, 'id'>
+        console.log("res", res);
+        return await mySupabase.add(res);
     }, [isAuth, mySupabase.add]);
 
     const cancel = React.useCallback(async (
@@ -97,7 +91,7 @@ export function useLocalData<R extends Object>(
     ) => {
         return await mySupabase.update(id, {
             cancel_date: new Date(),
-            cancel_by: 0,//isAuth().id,
+            cancel_by: isAuth().id,
         } as Partial<TypeWithTrace<R>>);
     }, [isAuth, mySupabase.update]);
 
