@@ -66,8 +66,21 @@ export function useSupabase<R extends { id: string | number}>(
                     schema: 'public',
                     table: tableId2,
                 }, payload => {
-                    if (tableId2 === tableId)
+                    if (tableId2 === tableId) {
+                        // if (payload.eventType === 'INSERT') {
+                        //     setDatas(datas => ([...datas, payload.new as R]));
+                        // }
+                        // if (payload.eventType === 'UPDATE') {
+                        //     setDatas(datas => datas.map(data =>
+                        //         (data.id === payload.old.id) ?
+                        //         { ...data, ...payload.new } : data) );
+                        // }
+                        // if (payload.eventType === 'DELETE') {
+                        //     setDatas(datas => datas.filter(data =>
+                        //         data.id !== payload.old.id));
+                        // }
                         onChange?.(payload);
+                    }
                     read();
                 })
                 .subscribe()
@@ -78,6 +91,7 @@ export function useSupabase<R extends { id: string | number}>(
 
     React.useEffect(() => { // get local datas
         const str = localStorage.getItem(tableId) ?? "[]";
+        // const localDatas = parseDates<R[]>(str);
         const localDatas = strToDate<R[]>(str);
         setDatas(localDatas);
         setObsolet('local');

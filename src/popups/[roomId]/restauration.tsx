@@ -19,7 +19,7 @@ export default function RestaurationBox({ className }: {
     const { restaurant_book } = useDataContext();
     const customerRestos = restaurant_book.list.filter(resto => resto.customer_id === bedRoom.customer?.id);
     const totalPrice = customerRestos.reduce((res, resto) => res + resto.price * resto.quantity, 0);
-    const gridStyle = "grid grid-cols-[40px_1fr_30px_45px_55px] gap-x-1 items-center";
+    const gridStyle = "grid grid-cols-[40px_1fr_45px_30px_55px] gap-x-1 items-center";
 
     if (!bedRoom.customer) return null;
 
@@ -40,8 +40,8 @@ export default function RestaurationBox({ className }: {
                 border-gray-400/50 last:border-0 text-gray-800", gridStyle)}>
                 <span>Date</span>
                 <span>Article</span>
-                <span>Qté</span>
                 <span>Prix U.</span>
+                <span>Qté</span>
                 <span>Total</span>
             </div>
 
@@ -50,8 +50,8 @@ export default function RestaurationBox({ className }: {
                     <div key={resto.id} className={twMerge("px-2 py-2 text-[11px] text-gray-600 border-b-1 border-gray-400/50 last:border-0 text-center", gridStyle)}>
                         <p className="">{getFrenchDateTime(resto.created_date)}</p>
                         <p className="pl-3 text-left">{resto.article}</p>
-                        <p className="text-gray-800 text-[12px]">{getString(resto.quantity)}</p>
                         <p className="text-[12px]">{formatPrice(resto.price)}</p>
+                        <p className="text-gray-800 text-[12px]">{getString(resto.quantity)}</p>
                         <p className="text-gray-800 text-[12px] text-end">
                             { formatPrice(resto.price * resto.quantity) }
                         </p>

@@ -51,8 +51,13 @@ export function getDuration(start: Date, end: Date) {
 export function strToDate<T extends Object>(stocked: string): T {
     const jsonDatas: T = JSON.parse(stocked, (_, value) => {
         if (typeof value === "string" &&
-            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(value) )
+            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(value) ) {
             return new Date(value);
+        }
+        // if (typeof value === "number" &&
+        //     Number.isInteger(value)) {
+        //     return new Date(value);
+        // }
         return value;
     });
     return jsonDatas;
@@ -65,6 +70,7 @@ export function parseDates<T>(obj: T): T {
         return obj.map(parseDates) as T;
 
     if (obj === null || typeof obj !== 'object') {
+        
         if (typeof obj === 'string' && /^[\[{]/.test(obj.trim())) {
             try {
                 return parseDates(JSON.parse(obj)) as T;
@@ -73,14 +79,22 @@ export function parseDates<T>(obj: T): T {
         return obj;
     }
 
-    return Object.fromEntries(
-        Object.entries(obj).map(([key, value]) => [
-            key,
-            value != null && typeof value === 'string' &&
-            /(^date$|_date$|_at$|^start$|^end|^done$)/i.test(key) &&
-            !isNaN(Date.parse(value))
-                ? new Date(value)
-                : parseDates(value)
-        ])
+    return Object.fromEntries( Object.entries(obj)
+        .map(([key, value]) => {
+            const condic = value != null && typeof value === 'string';
+            const isDate = ( condic &&
+                /(^date$|_date$|_at$|^start$|^end|^done$)/i.test(key) &&
+                !isNaN(Date.parse(value))
+            );
+            const isNum = ( condic &&
+                /(^price$)/i.test(key) &&
+                !isNaN(Number(value))
+            );
+            return [ key,
+                isDate ? new Date(value) :
+                isNum ? Number(value) :
+                parseDates(value)
+            ];
+        })
     ) as T;
 }

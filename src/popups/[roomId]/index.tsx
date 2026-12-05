@@ -13,7 +13,7 @@ import CommentBox, { WarningLine } from './issue';
 import CleaningBox from './cleaning';
 import ReservationBox from './reservation';
 import HebergmentBox from './hebergment';
-import RestaurationBox from './restauration';
+import FacturationBox from './facturation';
 import { AsideDiv } from "../../components/AsideDiv";
 
 import CustomerForm from "./customer";
@@ -45,33 +45,34 @@ export default function RoomPopup({ roomId:bedRoomId, className }: {
     <BedRoomContext.Provider value={bedRoom}>
       <PopupBody top={<TopSide />}
         className={twMerge('h-160', className)}
-        subClassName="grid grid-cols-[3fr_4fr] gap-3 flex-1"
+        subClassName="grid grid-cols-[3fr_4fr] gap-3 [&>*]:gap-3 flex-1"
         bottom={
           <div className={twMerge("grid grid-cols-3 gap-3", className)}>
             { bedRoom.issues.map((_, i) => <WarningLine key={i} index={i} />) }
-          </div>
-        }
+          </div> }
       >
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col">
           <CleaningBox />
           <ReservationBox className="flex-1" />
           <CommentBox />
         </div>
 
-        <div className="flex flex-col gap-3 last:flex-1">
+        <div className="flex flex-col">
           <PowerOn />
 
           { bedRoom.customer ? <>
             <CheckInfos canSubmit />
-            <HebergmentBox />
-            <RestaurationBox className="flex-1 min-h-50" />
+            <FacturationBox className="min-h-50" />
+            { bedRoom.customer.actions.length > 1 &&
+              <HebergmentBox /> }
           </> : <>
-            <CustomerForm className="h-full">
+            <CustomerForm>
               <CheckForm />
               <CheckInComment />
-              <AsideDiv className="flex-1" />
             </CustomerForm>
           </> }
+
+          <AsideDiv className="flex-1 opacity-70" />
         </div>
 
       </PopupBody>

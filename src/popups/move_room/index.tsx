@@ -24,7 +24,7 @@ export default function ChooseRoomPopup({ roomId:bedRoomId, className }: {
   roomId: BedRoom.Id,
   className?: string,
 }) {
-  const { unPopup } = useVisual();
+  const { switchPopup, unPopup } = useVisual();
   const { check_move } = useRequest();
   const { bedRooms } = useAnalysis();
   const bedRoom = bedRooms[bedRoomId];
@@ -53,6 +53,7 @@ export default function ChooseRoomPopup({ roomId:bedRoomId, className }: {
             if (!datas.roomId) throw Error("Aucune chambre sélectionnée");
             await check_move(bedRoomId, datas.roomId, datas.price, datas.description);
             unPopup();
+            switchPopup(['ROOM', datas.roomId]);
           }}>Déplacer
         </MyButton>
       </div>

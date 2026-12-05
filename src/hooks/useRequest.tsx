@@ -104,7 +104,7 @@ export function RequestProvider({ children }: { children: React.ReactNode }) {
             const toPay = customer?.restaurant.reduce((res, food) => res + food.price, 0);
             if (toPay !== 0) addAlert(['warning', 'Restauration', `Le client ${customer.name.toUpperCase()} de la chambre ${roomId} doit solder ${toPay} au restaurant`]);
 
-            const action: CheckInType = { status: 'CHECK_OUT', room_id: roomId, date: new Date() };
+            const action: CheckInType = { status: 'CHECK_OUT', date: new Date() };
             await customer_book.update(customer.id, { actions: [action, ...customer.actions], end: new Date() });
             throw ['sucess', `Check out ${roomId}`, `${customer.sexe} ${customer.name.toUpperCase()} a libéré`];
         });

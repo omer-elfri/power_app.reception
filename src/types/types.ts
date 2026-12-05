@@ -33,22 +33,23 @@ export type CustomerType = {
 }
 export type CheckInType = {
     date: Date,
-    room_id: BedRoom.Id,
 } & ({
     status: 'CHECK_IN',
+    room_id: BedRoom.Id,
     price: number,
     datas: { customer: Omit<CustomerType, 'actions'> },
 } | {
     status: 'CHECK_UPDATE',
+    price: number,
     datas: Partial<CustomerType>,
 } | {
     status: 'CHECK_MOVE',
-    price: number,
+    room_id: BedRoom.Id,
     fromRoomId: BedRoom.Id,
+    price: number,
     description?: string,
 } | {
     status: 'CHECK_OUT',
-    datas?: never,
 })
 
 
@@ -57,6 +58,8 @@ export type ReservationType = {
     start_date: Date,
     end_date: Date,
     description: string,
+    sexe?: Sex,
+    price?: number,
 }
 
 

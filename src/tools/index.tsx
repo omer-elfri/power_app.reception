@@ -13,12 +13,12 @@ export function uniqueId<T extends Record<string, any>>(
 
 export function formatPrice(price: number) {
     let res = "";
-    for (let tmp = price; tmp > 0; tmp = Math.trunc(tmp/1000)) {
+    for (let tmp = Math.ceil(price); tmp > 0; tmp = Math.trunc(tmp/1000)) {
         const a = tmp % 1000;
         const aStr = (a === 0) ? "000" : a.toString();
         res = (res === "") ? aStr : aStr + "." + res;
     }
-    return res === '' ? "0" : res;
+    return res === '' ? "0.0" : res;
 }
 
 export function toTab<T extends Record<string, object>>(d: T)
@@ -65,7 +65,9 @@ export function getCommonIds<T extends { id: string }>(tabs: T[][]): T[] {
 
 
 export function getString(nb: number): string {
-    return (nb < 10) ? `0${nb}` : String(nb);
+    if (nb % 1 == 0 && nb < 10)
+        return `0${nb}`;
+    return String(nb);
 }
 
 
@@ -99,3 +101,16 @@ export function normalizeSearch(value: string) {
         .replace(/\s+/g, ' ');
 }
 
+
+
+declare global {
+    interface Array<T> {
+        last(): T | null;
+    }
+}
+
+Array.prototype.last = function <T>(): T | null {
+    const tab = [...this] as T[];
+    if (tab.length === 0) return null;
+    return tab[tab.length-1];
+};
