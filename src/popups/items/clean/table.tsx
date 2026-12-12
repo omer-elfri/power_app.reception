@@ -2,16 +2,16 @@
 
 import { twMerge } from "tailwind-merge";
 
-import { useAnalysis } from "../../hooks/useAnalysis";
-import { getFrenchDateTime } from "../../tools/date";
+import { useAnalysis } from "../../../hooks/useAnalysis";
+import { getFrenchDateTime } from "../../../tools/date";
 
-import NoElem from "../../components/NoElem";
-import { AsideDiv } from "../../components/AsideDiv";
+import NoElem from "../../../components/NoElem";
+import { AsideDiv } from "../../../components/AsideDiv";
 import { BiBed } from "react-icons/bi";
-import { useVisual } from "../../hooks/useVisual";
+import { useVisual } from "../../../hooks/useVisual";
 import React from "react";
-import BedRoom from "../../types/bedroom";
-import { normalizeSearch } from "../../tools";
+import BedRoom from "../../../types/bedroom";
+import { normalizeSearch } from "../../../tools";
 
 export default function LastCleanedAside({ searchText, className }: {
   searchText: string,
@@ -23,8 +23,8 @@ export default function LastCleanedAside({ searchText, className }: {
   const bedRoomFiltered = React.useMemo<BedRoom.Type[]>(() => {
     return bedRoomTab.filter(room => {
       const tab = [
-        room.id, room.name,
-        room.customer?.name,
+        room.id,
+        room.check_in?.customer.name,
         room.clean?.valet?.name,
       ].filter(elem => !!elem);
 
@@ -39,7 +39,7 @@ export default function LastCleanedAside({ searchText, className }: {
   const clickHandler = (room: BedRoom.Type) => {
     checkAlert(async () => {
       if (room.cleaning)
-        throw ['info', `La chambre ${room.name} est déjà en néttoyage !`];
+        throw ['info', `La chambre ${room.id} est déjà en néttoyage !`];
       addPopup(['VALLET', room.id]);
     });
   }
@@ -70,11 +70,11 @@ export default function LastCleanedAside({ searchText, className }: {
                 { rooms.map(room => (
                   <div key={room.id} onClick={() => clickHandler(room)}
                     className={twMerge("last:border-0 border-b-1 border-gray-400/30 py-1 text-center text-[11px] text-center hover:bg-blue-300/10 cursor-pointer", gridStyle)}>
-                    <p>{ room.clean ? getFrenchDateTime(room.clean.created_date) : "..." }</p>
+                    <p>{ room.clean ? getFrenchDateTime(room.clean.created_at) : "..." }</p>
                     <p className={room.clean ? "text-black text-[12px]" : ""}>{room.id}</p>
                     <p>{ room.clean?.valet?.name ?? "..." }</p>
                     <div className="flex flex-row justify-center text-center"><Status room={room} /></div>
-                    <p>{ room.clean?.done ? getFrenchDateTime(room.clean.done) : "..." }</p>
+                    <p>{ room.clean?.done_at ? getFrenchDateTime(room.clean.done_at) : "..." }</p>
                   </div>
                 )) }
               </AsideDiv>
@@ -98,7 +98,9 @@ function Status({ room:bedRoom }: {
   if (!bedRoom.clean)
     return "...";
   if (bedRoom.cleaning)
-    return <div className={twMerge("bg-blue-300/20 border-blue-800 text-blue-900", style)}>{bedRoom.cleaning.start ? "en cours" : "à néttoyer"}</div>
+    return <div className={twMerge("bg-blue-300/20 border-blue-800 text-blue-900", style)}>à néttoyer
+    {/* {bedRoom.cleaning.start_at ? "en cours" : "à néttoyer"} */}
+    </div>
   if (isObsolet(bedRoom.id))
     return <div className={twMerge("bg-red-300/20 border-red-800 text-red-900", style)}>sale</div>
   return <div className={twMerge("bg-green-300/20 border-green-800 text-green-900", style)}>propre</div>

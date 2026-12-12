@@ -5,7 +5,7 @@ import { useDataContext } from "../../hooks";
 import { useVisual } from "../../hooks/useVisual";
 import { useRequest } from "../../hooks/useRequest";
 
-import { CheckInType } from "../../types/types";
+import { CheckType, TypeWithTrace } from "../../types/types";
 import { getString } from "../../tools";
 import { getFrenchDateTime } from "../../tools/date";
 
@@ -23,14 +23,14 @@ export default function MouvementSection({ className }: {
   className?: string,
 }) {
   const { addPopup, } = useVisual();
-  const { customer_book } = useDataContext();
+  const { check_book } = useDataContext();
   const { check_out } = useRequest();
 
   const gridStyle = "grid grid-cols-[40px_20px_70px_1fr_minmax(auto,40px)] gap-x-3 [&>*]bg-red-500";
 
   return (
     <SectionBox className={twMerge("", className)}
-      top={<Title icon={<TbArrowsDoubleNeSw size={20} />} right={getString(customer_book.list.length)}>Mouvements du jour</Title>}
+      top={<Title icon={<TbArrowsDoubleNeSw size={20} />} right={getString(check_book.list.length)}>Mouvements du jour</Title>}
       bottom={<SeeMore value="Toutes les chambres" className="text-gray-500" onClick={() => addPopup(['BEDROOM'])} />}>
 
       <div className="flex flex-col justify-start text-left text-[11px] font-bold h-full">
@@ -43,39 +43,36 @@ export default function MouvementSection({ className }: {
           <p className="">Départ</p>
         </div>
 
-        {/* <hr className="col-span-full text-gray-400/40 mt-3 mb-1" /> */}
-
-        <NoElem list={customer_book.list} Icon={GoPerson} text="Rien à signaler" className="col-span-full">
-          { customer_book.list
-            .sort((a, b) => parseInt(a.room_id) - parseInt(b.room_id))
-            .map(customer => (
-              <div key={customer.id} className={twMerge("py-[5px] cursor-pointer text-gray-600 group", gridStyle)}
-                onClick={() => addPopup(['ROOM', customer.room_id])}>
-      
-                <div className="">{getFrenchDateTime(customer.created_date)}</div>
-      
-                <Room id={customer.room_id} className={!customer.end ?
-                  "group-hover:text-green-800" : "group-hover:text-red-800"}
-                />
-      
-                <MoveSens move={customer.actions[0]} />
-      
-                <div className="truncate text-gray-800"
-                  onClick={() => addPopup(['ROOM', customer.room_id])}>
-                  { customer.name.toUpperCase() }
-                </div>
-      
-                <p className="text-center">
-                  { customer.end
-                  ? <span>{getFrenchDateTime(customer.end)}</span>
+        <NoElem list={check_book.list} Icon={GoPerson} text="Rien à signaler" className="col-span-full">
+          { check_book.list.map(check => (
+            <div key={check.id} className={twMerge("py-[5px] cursor-pointer text-gray-600 group", gridStyle)}
+              onClick={() => addPopup(['ROOM', check.room_id])}>
+    
+              <div className="">{getFrenchDateTime(check.created_at)}</div>
+    
+              <Room id={check.room_id} className={!check.out_at ?
+                "group-hover:text-green-800" : "group-hover:text-red-800"}
+              />
+    
+              <MoveSens check={check} />
+    
+              <div className="truncate text-gray-800"
+                onClick={() => addPopup(['ROOM', check.room_id])}>
+                { check.customer.name.toUpperCase() }
+              </div>
+    
+              <p className="text-center">
+                { check.out_at
+                  ? <span>{getFrenchDateTime(check.out_at)}</span>
                   : <span className="text-red-800 a" onClick={e => {
                     e.stopPropagation();
-                    check_out(customer.room_id);
-                  }}>out</span> }
-                </p>
+                    check_out(check.room_id);
+                  }}>out</span>
+                }
+              </p>
 
-              </div>
-            )) }
+            </div>
+          )) }
         </NoElem>
 
       </div>
@@ -85,25 +82,25 @@ export default function MouvementSection({ className }: {
 }
 
 
-function MoveSens({ move }: {
-  move: CheckInType,
+function MoveSens({ check }: {
+  check: TypeWithTrace<CheckType>,
 }) {
+  const lastMove = check.history[check.history.length-1];
+  if (!lastMove) return <div />;
   return (
     <div className="flex flex-row items-center">
-      { move.status === 'CHECK_IN' ? <FiArrowUpRight className="text-green-800" />
-      : move.status === 'CHECK_UPDATE' ? <FiArrowUpRight className="text-purple-800" />
-      : move.status === 'CHECK_MOVE' ? <IoArrowUpOutline className="text-blue-800" />
-      : move.status === 'CHECK_OUT' ? <FiArrowDownRight className="text-red-800" />
+      { check.out_at ? <FiArrowDownRight className="text-red-800" />
+      : lastMove.status === 'CHECK_IN' ? <FiArrowUpRight className="text-green-800" />
+      : lastMove.status === 'CHECK_MOVE' ? <IoArrowUpOutline className="text-green-800" />
       : null }
       <span className="ml-1">
-        { move.status === 'CHECK_IN' ? "Arrivée"
-        : move.status === 'CHECK_UPDATE' ? "Mise à jour"
-        : move.status === 'CHECK_MOVE' ? <div className="flex flex-row gap-1 items-center flex-wrap">
-          <span className="">{move.fromRoomId}</span>
+        { check.out_at ? "Départ"
+        : lastMove.status === 'CHECK_IN' ? "Arrivée"
+        : lastMove.status === 'CHECK_MOVE' ? <div className="flex flex-row gap-1 items-center flex-wrap">
+          <span className="">{lastMove.from_room_id}</span>
           <FaArrowRight size={7} />
-          <span className="text-gray-800">{move.room_id}</span>
+          <span className="text-gray-800">{check.room_id}</span>
         </div>
-        : move.status === 'CHECK_OUT' ? "Départ"
         : null }
       </span>
     </div>

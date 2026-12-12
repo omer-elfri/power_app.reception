@@ -9,11 +9,11 @@ export default function RoomStatus({ room:bedRoom, }: {
 }) {
     const { isObsolet } = useAnalysis();
     return (
-        bedRoom.customer ?
+        bedRoom.check_in ?
             <StatusLabel value="Vendue" style={{ color: colors.sold, backgroundColor: colors.sold+"15" }} />
         : bedRoom.booked ?
             <StatusLabel value="Réservée" style={{ color: colors.coming, backgroundColor: colors.coming+"15" }} />
-        : bedRoom.cleaning?.start ?
+        : bedRoom.cleaning?.start_at ?
             <StatusLabel value="Néttoyage" style={{ color: colors.cleaning, backgroundColor: colors.cleaning+"15", }} />
         : bedRoom.cleaning ?
             <StatusLabel value="À néttoyer" style={{ color: colors.cleaning, backgroundColor: colors.cleaning+"15", }} />
@@ -29,7 +29,7 @@ export function CleaningState({ room:bedRoom, }: {
 }) {
     const { isObsolet } = useAnalysis();
     return (
-        bedRoom.cleaning?.start ?
+        bedRoom.cleaning?.start_at ?
             <StatusLabel value="Néttoyage" style={{ color: colors.cleaning, backgroundColor: colors.cleaning+"15", }} />
         : bedRoom.cleaning ?
             <StatusLabel value="À néttoyer" style={{ color: colors.cleaning, backgroundColor: colors.cleaning+"15", }} />
@@ -44,9 +44,9 @@ export function CustomerState({ room:bedRoom, }: {
     className?: string,
 }) {
     return (
-        bedRoom.customer && bedRoom.booked ?
+        bedRoom.check_in && bedRoom.booked ?
             <StatusLabel value="Vendue" style={{ color: colors.coming, backgroundColor: colors.coming+"15" }} />
-        : bedRoom.customer ?
+        : bedRoom.check_in ?
             <StatusLabel value="Vendue" style={{ color: colors.sold, backgroundColor: colors.sold+"15" }} />
         : bedRoom.booked ?
             <StatusLabel value="Réservée" style={{ color: colors.coming, backgroundColor: colors.coming+"15" }} />

@@ -5,13 +5,14 @@ import { useVisual } from "../../hooks/useVisual";
 import Popup from "../../popups";
 import RoomPopup from "../../popups/[roomId]";
 import ValletPopup from "../../popups/vallet";
+import ChooseRoomPopup from "../../popups/move_room";
 import SessionPopup from "../../popups/user_session";
 import ChangePassPopup from "../../popups/user_session/change_pass";
-import ReservationTab from "../../popups/reservation";
-import CleanTab from "../../popups/clean";
-import BedRoomTab from "../../popups/bedroom";
-import RestaurantTab from "../../popups/restaurant";
-import ChooseRoomPopup from "../../popups/move_room";
+
+import BedRoomTab from "../../popups/items/bedroom";
+import CleanTab from "../../popups/items/clean";
+import ReservationTab from "../../popups/items/reservation";
+import RestaurantTab from "../../popups/items/restaurant";
 
 export default function CurrentPopup() {
   const { popupList } = useVisual();

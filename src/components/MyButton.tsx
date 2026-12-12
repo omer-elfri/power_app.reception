@@ -1,9 +1,10 @@
 import React from "react";
 import { twMerge } from "tailwind-merge";
 
-export default function MyButton({ icon, iconRight, name, children, onClick, className, style, disabled }: {
+export default function MyButton({ icon, iconRight, name, value, children, onClick, className, style, disabled }: {
     icon?: React.ReactNode,
     iconRight?: React.ReactNode,
+    value?: string,
     children?: React.ReactNode,
     onClick?: () => void,
     name?: string,
@@ -11,6 +12,7 @@ export default function MyButton({ icon, iconRight, name, children, onClick, cla
     style?: React.CSSProperties,
     disabled?: boolean,
 }) {
+    children ??= value;
     return (
         <button type='submit' name={name} value={name} onClick={onClick} disabled={disabled}
             className={twMerge("bg-blue-400/30 text-[10px] hover:scale-95", className,

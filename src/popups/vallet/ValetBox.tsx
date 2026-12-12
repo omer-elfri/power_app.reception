@@ -12,11 +12,14 @@ export default function ValetBox({ cleaner, className, onClick }: {
   className?: string,
   onClick?: () => void,
 }) {
-  const { cleaning_book } = useDataContext();
+  const { clean_book } = useDataContext();
+  const today = new Date();
 
-  const roomsTotal = cleaning_book.getToday()
-    .filter(clean => clean.valet_id === cleaner.id);
-  const roomsDone = roomsTotal.filter(clean => clean.done);
+  const roomsTotal = clean_book.list.filter(clean => (
+    clean.created_at.getDate() === today.getDate() &&
+    clean.valet_id === cleaner.id
+  ));
+  const roomsDone = roomsTotal.filter(clean => clean.done_at);
 
   return (
     <div key={cleaner.id}

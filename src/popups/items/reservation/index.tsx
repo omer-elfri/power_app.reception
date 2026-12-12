@@ -4,7 +4,7 @@ import React from "react";
 import { twMerge } from "tailwind-merge";
 import { DateRange } from "@daypicker/react";
 
-import ItemPopup from "../items";
+import ItemPopup from "..";
 import BookingForm from "./form";
 import BookingInfos from "./table";
 
@@ -15,7 +15,7 @@ export default function ReservationTab({ className }: {
 
   return (
     <ItemPopup onglet="RESERVATION" className={twMerge("", className)}
-      subClassName={twMerge("grid grid-cols-[230px_1fr] gap-3", )}>
+      subClassName={twMerge("grid grid-cols-[260px_1fr] gap-3", )}>
       { searchText => <>
         <BookingForm
           selectedDate={selectedDate}

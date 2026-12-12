@@ -17,12 +17,12 @@ import NoElem from '../../components/NoElem';
 import { GiBroom } from "react-icons/gi";
 import { ImCross } from 'react-icons/im';
 import { FaCheck } from 'react-icons/fa';
-import { useBedRoom } from '.';
+import { useSharedRoom } from '.';
 
 export default function CleaningBox({ className }: {
   className?: string,
 }) {
-  const bedRoom = useBedRoom();
+  const bedRoom = useSharedRoom();
 
   return (
     <AsideDiv title="Entretien" no_bar
@@ -38,19 +38,19 @@ export default function CleaningBox({ className }: {
 
       <NoElem list={bedRoom.clean ? [1]: []} text="Aucune information" className='border-t-1 border-gray-500/30 h-30'>
 
-        { bedRoom.lastClean?.done && <>
-          <h2 className='py-1 border-y-1 border-gray-400/50 text-center uppercase text-[10px] text-gray-600'>Dernier néttoyage</h2>
+        { bedRoom.last_clean?.done_at && <>
+          <h2 className='py-1 border-y-1 border-gray-400/50 text-center uppercase text-[9px] text-gray-600'>Dernier néttoyage</h2>
           <LabelValue label='Néttoyée le'>
-            <DateTime date={bedRoom.lastClean.done} className="text-gray-500" />
+            <DateTime date={bedRoom.last_clean.done_at} className="text-gray-500" />
           </LabelValue>
           <LabelValue label='Néttoyée par' className="text-gray-500">
-            { bedRoom.lastClean.valet ? `${bedRoom.lastClean.valet.sexe} ${bedRoom.lastClean.valet.name}` : '...' }
+            { bedRoom.last_clean.valet ? `${bedRoom.last_clean.valet.sexe} ${bedRoom.last_clean.valet.name}` : '...' }
           </LabelValue>
         </> }
 
         { bedRoom.cleaning && <>
-          <h2 className='py-1 border-y-1 border-gray-400/50 text-center uppercase text-[10px] text-gray-600'>Attribué à</h2>
-          <LabelValue label='Attibuée le'>{<DateTime date={bedRoom.cleaning.created_date} />}</LabelValue>
+          <h2 className='py-1 border-y-1 border-gray-400/50 text-center uppercase text-[9px] text-gray-600'>Attribué à</h2>
+          <LabelValue label='Attibuée le'>{<DateTime date={bedRoom.cleaning.created_at} />}</LabelValue>
           <LabelValue label='Vallet'>{bedRoom.cleaning.valet?.name || '...'}</LabelValue>
           <LabelValue label='Description' className='flex-wrap'>{bedRoom.cleaning.description || '...'}</LabelValue>
         </> }

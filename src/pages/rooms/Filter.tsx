@@ -23,11 +23,11 @@ export default function FilterSection({ form, setForm, datas, setDatas, classNam
     setDatas: State<BedRoom.Type[]>,
     className?: string,
 }) {
-    const { bedroom_table, bedroom_categories } = useDataContext();
+    const { bedroom_table, bedroom_ctg_table } = useDataContext();
     const [status, setStatus] = React.useState<StatusId[]>([]);
     const [search, setSearch] = React.useState("");
     const [stage, setStage] = React.useState<BedRoom.StageId | 'all'>('all');
-    const [category, setCategory] = React.useState<BedRoom.Category.Id | 'all'>('all');
+    const [categoryId, setCategoryId] = React.useState<BedRoom.Category.Id | 'all'>('all');
 
     const floorList: BedRoom.StageId[] = React.useMemo(() => {
         const floorTab = bedroom_table.list.map(room => room.stage);
@@ -39,7 +39,7 @@ export default function FilterSection({ form, setForm, datas, setDatas, classNam
             .filter((room) => { // search
                 const categoryName = room.category.name;
                 const textToSearch = room.id + " " +
-                    (room.customer?.name ?? "") + " " +
+                    (room.check_in?.customer.name ?? "") + " " +
                     categoryName;
                 const textToSearchFormated = textToSearch.toLowerCase()
                     .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -52,13 +52,13 @@ export default function FilterSection({ form, setForm, datas, setDatas, classNam
                 return (room.stage === stage);
             })
             .filter((room) => { // category
-                if (category === 'all') return room;
-                return room.category_id === category;// ( room.categories.includes(category) );
+                if (categoryId === 'all') return room;
+                return room.category_id === categoryId;// ( room.categories.includes(category) );
             })
             .filter((room) => { // status
                 if (status.includes('powered') && !room.power
-                    || status.includes('sold') && !room.customer
-                    || status.includes('free') && room.customer
+                    || status.includes('sold') && !room.check_in
+                    || status.includes('free') && room.check_in
                     || status.includes('cleaning') && !room.cleaning
                     || status.includes('coming') && !room.booked
                     || status.includes('issue') && room.issues.length === 0)// && !room.issue)
@@ -66,14 +66,12 @@ export default function FilterSection({ form, setForm, datas, setDatas, classNam
                 return true;
             });
         setDatas(res);
-    }, [ datas, setDatas,
-        search, stage, category, status
-    ]);
+    }, [ datas, setDatas, search, stage, categoryId, status ]);
 
     const restoreFilter = React.useCallback(() => {
         setSearch("");
         setStage('all');
-        setCategory('all');
+        setCategoryId('all');
         setStatus([]);
     }, []);
 
@@ -135,11 +133,11 @@ export default function FilterSection({ form, setForm, datas, setDatas, classNam
                     )) }
                 </select>
 
-                <select name="category" value={category} onChange={e => {
-                    setCategory(e.target.value as BedRoom.Category.Id | 'all');
+                <select name="category" value={categoryId} onChange={e => {
+                    setCategoryId(e.target.value as BedRoom.Category.Id | 'all');
                 }} className="border-1 !border-gray-600 text-gray-600 text-[11px] font-bold py-2 h-7">
                     <option value="all">Tous les catégories</option>
-                    { bedroom_categories.map((roomCtg) => (
+                    { bedroom_ctg_table.list.map((roomCtg) => (
                         <option key={roomCtg.id} value={roomCtg.id}>{roomCtg.name}</option>
                     )) }
                 </select>

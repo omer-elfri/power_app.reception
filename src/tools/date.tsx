@@ -11,7 +11,7 @@ export function getFrenchDate(date: Date) {
 export function getFrenchDateTime(date: Date) {
     const now = Date.now();
     const day = 24 * 60 * 60 * 1000;
-    const isOlderThanDay = now - date.getTime() >= day;
+    const isOlderThanDay = date.getTime() - now >= day;
     return !isOlderThanDay ? getHour(date) : getFrenchDate(date).slice(0,6);
 }
 

@@ -1,14 +1,11 @@
-import { Sex } from ".";
+import { Person } from "./types";
 
 namespace Employer {
     export type Id = number;
 
-    export type Type = {
+    export type Type = Person & {
         id: number,
-        sexe: Sex,
-        name: string,
         rules: Rule[],
-        auth_user_id?: string,
         email?: string;
     }
 

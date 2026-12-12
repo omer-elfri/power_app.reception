@@ -127,14 +127,14 @@ function SelectRoom({ datas, updateData, className }: {
   return (
     <div className={twMerge("relative", className)}>
 
-      <div className="">{selectedRoom?.name || '...'}</div>
+      <div className="">{selectedRoom?.id || '...'}</div>
 
       <select className="absolute inset-0 opacity-0 cursor-pointer"
         onChange={e => updateData({ roomId: e.target.value })}>
         { bedRoomTab.map(room =>
-          <option key={room.id} value={room.id} disabled={!!room.customer} className="font-bold">
-            { room.name + (
-              room.customer ? " - vendue" :
+          <option key={room.id} value={room.id} disabled={!!room.check_in} className="font-bold">
+            { room.id + (
+              room.check_in ? " - vendue" :
               room.booked ? " - réservée" :
               room.cleaning ? " - à néttoyer" :
               isObsolet(room.id) ? " - sale" :

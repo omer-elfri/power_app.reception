@@ -2,19 +2,18 @@
 
 import React from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Config, ConfigType, useConfig } from "./useConfig";
 import { useVisual } from "./useVisual";
+import { Table, useTable } from "./useTable";
 import { supabase } from "../tools/supabase";
 import Employer from "../types/employer";
 
-type AuthContextType = {
-    isAuth: () => Employer.Type,
-    employer_table: Config<Employer.Type>,
-    receptionnists: ConfigType<Employer.Type>[],
-    cleaners: ConfigType<Employer.Type>[],
-    logged: ConfigType<Employer.Type> | null,
 
-    loggedEmail: string | null,
+type AuthContextType = {
+    employer_table: Table<Employer.Type>,
+    receptionnists: Employer.Type[],
+    cleaners: Employer.Type[],
+
+    logged: Employer.Type & { email: string } | null,
     connect: (email: string, password: string) => Promise<void>,
     disconnect: () => Promise<void>,
 };
@@ -24,6 +23,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { checkAlert } = useVisual();
     const { pathname } = useLocation();
     const [loggedEmail, setLoggedEmail] = React.useState<string | null>(null);
+
+    const employer_table = useTable<Employer.Type>('employer_table');
+
+    const receptionnists = React.useMemo(() => employer_table.list
+        .filter(employer => employer.rules.includes('receptionnist')),
+        [employer_table.list]);
+
+    const cleaners = React.useMemo(() => employer_table.list
+        .filter(employer => employer.rules.includes('cleaner')),
+        [employer_table.list]);
+
+
+
 
     React.useEffect(() => { // is loggedEmail or not
         const { data: { subscription } } = supabase.auth
@@ -38,46 +50,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!loggedEmail && pathname !== '/') navigate("/");
         if (loggedEmail && pathname === '/') navigate("/preview");
     }, [loggedEmail, pathname, navigate]);
-
-
-
-
-
-
-
-
-
-
-    const employer_table = useConfig<Employer.Type>('employer_table', {
-        filter: () => supabase.rpc('get_employers'),
-    });
-
-    const logged = React.useMemo(() => {
-        if (!loggedEmail) return null;
-        return employer_table.list.find(employer =>
-            employer.rules.includes('receptionnist') &&
-            employer.email === loggedEmail) ?? null;
-    }, [employer_table, loggedEmail]);
-
-    const isAuth = React.useCallback(() => {
-        if (!logged)
-            throw Error("Vous devez être connecté");
-        return logged;
-    }, [logged]);
-
-    const receptionnists = React.useMemo(() => {
-        return employer_table.list.filter(employer =>
-            employer.rules.includes('receptionnist') );
-    }, [employer_table.list]);
-
-    const cleaners = React.useMemo(() => {
-        return employer_table.list.filter(employer =>
-            employer.rules.includes('cleaner'));
-    }, [employer_table.list]);
-
-
-
-
 
 
 
@@ -99,6 +71,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     //     }
     // }, [loggedEmail]);
 
+
+
+
+
+
+
+
+
+
+
+    const logged = React.useMemo(() => {
+        if (!loggedEmail) return null;
+        const res = receptionnists.find(employer =>
+            employer.email === loggedEmail) ?? null;
+        return res ? { ...res, email: loggedEmail } : null;
+    }, [receptionnists, loggedEmail]);
+
+
     const connect = React.useCallback(async (
         email: string,
         password: string,
@@ -117,21 +107,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
     }, [checkAlert]);
 
+
     const disconnect = React.useCallback(async () => {
         supabase.auth.signOut();
         setLoggedEmail(null);
     }, []);
 
+    
 
     return (
         <authContext.Provider value={{
-            isAuth,
             employer_table,
             receptionnists,
             cleaners,
+            
             logged,
-
-            loggedEmail,
             connect,
             disconnect,
         }}> { children }

@@ -24,8 +24,8 @@ export type VisualContextType = {
 export function VisualProvider({ children }: {
     children: React.ReactNode,
 }) {
-    const [popupList, setPopupList] = React.useState<PopupType[]>([]);
     const [alerts, setAlerts] = React.useState<Infobulle[]>([]);
+    const [popupList, setPopupList] = React.useState<PopupType[]>([]);
     const [loading, setLoading] = React.useState(false);
     const [online, setOnline] = React.useState(navigator.onLine);
 
@@ -67,14 +67,6 @@ export function VisualProvider({ children }: {
     }, []);
 
 
-    const addAlert = React.useCallback((alert: Infobulle) => {
-        setAlerts(alerts => [ ...alerts, alert, ]);
-        // const notifications = localStorage.getItem('notifications') ?? "";
-        // localStorage.setItem('notifications', [
-        //     alert[1], strToDate<Infobulle>(notifications),
-        // ].toString())
-    }, []);
-
     const checkAlert = React.useCallback(async (
         handler : () => Promise<void>
     ) => {
@@ -86,10 +78,13 @@ export function VisualProvider({ children }: {
         }
     }, []);
 
+    const addAlert = React.useCallback((alert: Infobulle) => {
+        setAlerts(alerts => [ ...alerts, alert, ]);
+    }, []);
+
     const popAlert = React.useCallback(() => {
         setAlerts(([_, ...alerts]) => alerts);
     }, []);
-
 
     const addPopup = React.useCallback((pop: PopupType) => {
         setPopupList(popupList => [ pop, ...popupList, ]);
@@ -102,7 +97,6 @@ export function VisualProvider({ children }: {
     const unPopup = React.useCallback(() => {
         setPopupList(([_, ...popupList]) => popupList);
     }, []);
-
 
     return (
         <visualContext.Provider value={{

@@ -25,14 +25,14 @@ export default function GridView({ roomStages, className }: {
                 { roomStages.map(([stage, rooms]) => (
                     <div key={stage} className="flex flex-col gap-3">
 
-                        <Title className="border-1 border-gray-400/50 shadow-md px-5 py-2 rounded-sm bg-blue-100/30"
+                        <Title className="sticky top-18 border-1 border-gray-400/50 shadow-md px-5 py-2 rounded-sm bg-blue-100/30 backdrop-blur-md z-2"
                             right={`${rooms.length} chambres`}>{stage}
                         </Title>
 
                         <div className="grid grid-cols-4 gap-3">
                             { rooms.map((room) => (
                                 <RoomBox key={room.id} room={room} onClick={() => addPopup(['ROOM', room.id])}
-                                    className={twMerge("cursor-pointer hover:scale-102", room.customer ? "shadow-md" : "opacity-50")}
+                                    className={twMerge("cursor-pointer hover:scale-102", room.check_in ? "shadow-md" : "opacity-50")}
                                 />
                             )) }
                         </div>

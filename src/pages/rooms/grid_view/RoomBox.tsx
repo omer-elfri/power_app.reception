@@ -27,12 +27,12 @@ export default function RoomBox({ room:bedRoom, onClick, className }: {
         }
     );
     const res2 = (
-        bedRoom.customer ? {
-            text: bedRoom.customer?.name.toUpperCase() ?? "...",
+        bedRoom.check_in ? {
+            text: bedRoom.check_in?.customer.name ?? "...",
             color: colors.sold,
         } : 
         bedRoom.booked ? {
-            text: bedRoom.booked.name.toUpperCase() ?? "...",
+            text: bedRoom.booked.customer.name ?? "...",
             color: "",
         } : {
             text: "Disponible",
@@ -54,8 +54,8 @@ export default function RoomBox({ room:bedRoom, onClick, className }: {
                 )) }
             </div>
 
-            <RoundedBull color={res.color} text={res.text} />
-            <RoundedBull color={res2.color} text={res2.text} />
+            <RoundedBull color={res.color} text={res.text} className="uppercase" />
+            <RoundedBull color={res2.color} text={res2.text} className="uppercase" />
         </div>
     );
 }

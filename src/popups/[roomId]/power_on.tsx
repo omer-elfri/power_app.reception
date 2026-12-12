@@ -3,7 +3,7 @@
 import { twMerge } from "tailwind-merge";
 import { useRequest } from "../../hooks/useRequest";
 import { colors } from "../../types";
-import { useBedRoom } from ".";
+import { useSharedRoom } from '.';
 
 import MyButton from "../../components/MyButton";
 import { HiLightningBolt } from "react-icons/hi";
@@ -11,7 +11,7 @@ import { HiLightningBolt } from "react-icons/hi";
 export default function PowerOn({ className }: {
     className?: string,
 }) {
-    const bedRoom = useBedRoom();
+    const bedRoom = useSharedRoom();
     const { switch_power } = useRequest();
     return (
         <div className={twMerge("flex flex-row items-center gap-2 \

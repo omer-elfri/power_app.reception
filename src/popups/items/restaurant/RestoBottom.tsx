@@ -1,5 +1,5 @@
 import { twMerge } from "tailwind-merge";
-import { formatPrice } from "../../tools";
+import { formatPrice } from "../../../tools";
 import { IconType } from "react-icons/lib";
 
 export default function BottomBox({ title, Icon, className, value }: {

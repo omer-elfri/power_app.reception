@@ -58,8 +58,8 @@ CREATE TABLE public.cleaning_book (
     auth_session bigint NOT NULL REFERENCES public.employer_table(id),
     date timestamptz NOT NULL DEFAULT now(),
     description text,
-    cancel_date timestamptz,
-    cancel_by bigint REFERENCES public.employer_table(id),
+    canceled_at timestamptz,
+    closed_by bigint REFERENCES public.employer_table(id),
 
     valet_id bigint NOT NULL REFERENCES public.employer_table(id),
     done timestamptz NOT NULL
@@ -71,8 +71,8 @@ CREATE TABLE public.customer_book (
     auth_session bigint NOT NULL REFERENCES public.employer_table(id),
     date timestamptz NOT NULL DEFAULT now(),
     description text,
-    cancel_date timestamptz,
-    cancel_by bigint REFERENCES public.employer_table(id),
+    canceled_at timestamptz,
+    closed_by bigint REFERENCES public.employer_table(id),
 
     customer_id bigint NOT NULL REFERENCES public.customer_book(id),
     actions jsonb NOT NULL DEFAULT '[]'::jsonb
@@ -86,8 +86,8 @@ CREATE TABLE public.reservation_book (
     auth_session bigint NOT NULL REFERENCES public.employer_table(id),
     date timestamptz NOT NULL DEFAULT now(),
     description text,
-    cancel_date timestamptz,
-    cancel_by bigint REFERENCES public.employer_table(id),
+    canceled_at timestamptz,
+    closed_by bigint REFERENCES public.employer_table(id),
 
     name text NOT NULL,
     start_date timestamptz NOT NULL,
@@ -101,8 +101,8 @@ CREATE TABLE public.restaurant_book (
     auth_session bigint NOT NULL REFERENCES public.employer_table(id),
     date timestamptz NOT NULL DEFAULT now(),
     description text,
-    cancel_date timestamptz,
-    cancel_by bigint REFERENCES public.employer_table(id),
+    canceled_at timestamptz,
+    closed_by bigint REFERENCES public.employer_table(id),
 
     customer_id bigint NOT NULL REFERENCES public.customer_book(id),
     article text NOT NULL,
@@ -120,7 +120,7 @@ je veux qu'avec le status authentificated, L'employer avec le role receptionnist
     - la table bedroom_table avec 
         - category(objet) de la table bedroom_ctg_table
         - lastClean le dernier nettoyage de la table cleaning_table
-    - les ..._book uniquement avec les données dont cancel_date === null et 
+    - les ..._book uniquement avec les données dont canceled_at === null et 
         - cleaning_book : date > hier 18h
         - customer_book : end === null || end.date === today.date
         - reservation_book : end > now()
@@ -128,20 +128,20 @@ je veux qu'avec le status authentificated, L'employer avec le role receptionnist
 
 
 aucune ligne ne peut etre DELETE
-le delete est remplacé par cancel_date et cancel_by pour avoir une trace
+le delete est remplacé par canceled_at et closed_by pour avoir une trace
 respecter les clés etrangers
 
 tout les ..._book
     insert -> date, session, 
-    insert -> cancel_date null, cancel_by null
-    si cancel_date !== null plus aucun update n'est possible
+    insert -> canceled_at null, closed_by null
+    si canceled_at !== null plus aucun update n'est possible
 
 
 avec role receptionnist
 
 select
 
-cancel_date === null
+canceled_at === null
 
     employer_table
         rule receptionnist
@@ -166,7 +166,7 @@ cancel_date === null
 
 insert
 
-cancel (cancel_date & cancel_by), done, end === null
+cancel (canceled_at & closed_by), done, end === null
 
     employer_table
         non
@@ -188,8 +188,8 @@ cancel (cancel_date & cancel_by), done, end === null
 
 update
 
-cancel (cancel_date & cancel_by), done, end ( null => date )
-sauf created_date, created_by
+cancel (canceled_at & closed_by), done, end ( null => date )
+sauf created_at, created_by
 
     employer_table
         non
@@ -201,7 +201,7 @@ sauf created_date, created_by
     customer_book
         end
         cancel
-        ... sauf price et created_date (a revoir)
+        ... sauf price et created_at (a revoir)
     reservation_book
         cancel
     restaurant_book
@@ -292,7 +292,7 @@ cleaning? => TypeWithTrace<CleanType>
     +valet
 
 cleans => TypeWithTrace<CleanType>[]
-    created_date > hier 18h
+    created_at > hier 18h
     done
     +valet
 
@@ -320,7 +320,7 @@ customerList: !end || done === today
 
 cleaneds
     done &&
-    created_date > hier 18h
+    created_at > hier 18h
 customer
     end === today
 restaurant
@@ -328,3 +328,136 @@ restaurant
     ... dont le client a 1 impayé
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+regle rls
+
+issue_book
+
+
+cleaning_book
+    max 1 done === null par room_id
+    GET (rule receptionnist / cleaner)
+        - done === null
+        - created_at === today
+    INSERT (rule receptionnist)
+    UPDATE (rule receptionnist / cleaner)
+
+check_book
+    max 1 out === null par room_id
+    GET (rule receptionnist / owner)
+        - out === null
+        - out === today
+    INSERT (rule receptionnist)
+        - créer une ligne de customer_book si customer_id non renseigné,
+            customer_id = customer_new_line.id
+        - si oui customer_id = customer_old_line.id
+    UPDATE (rule receptionnist)
+
+reservation_book
+    start_date < end_date (tjr)
+    GET (rule receptionnist / owner)
+        - end_date > now() 
+    INSERT (rule receptionnist)
+        - interval start_date & end_date ne doit pas chevaucher un autre interval start_date & end_date pour la même room_id
+    UPDATE (rule receptionnist)
+
+restauration_book
+    GET (rule receptionnist / owner)
+        - check.out === null
+        - paid === false
+    INSERT (rule receptionnist / cooker)
+        - check.out === null
+        - paid === false
+        - quantity = 1 par defaut
+    UPDATE (rule cooker) immuable sauf
+        - paid (false) -> true, pas l'inverse
+        - cancel_...
+
+
+
+
+
+les ...book
+    INSERT
+        - created_at = now() par défaut (immodifiable)
+        - created_by = user.id par défaut (immodifiable)
+        - canceled_date = null par défaut
+        - canceled_by = null par défaut
+    UPDATE
+        - on ne peut pas modifier canceled_at sans closed_by et vis versa
+        - canceled_at (null) -> date (tjr dans ce sens)
+        - closed_by (null) -> number (tjr dans ce sens)
+    je veux ajouter des messages speciales si les contraites d'ajout / modifications ne sont pas respectés
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+cleaning_book
+    get
+        - now() === today  / done === null
+
+check_book
+    get
+        - si out === null / out.getDate() === today
+    insert
+        - créer une ligne de customer_book si customer_id non renseigné et premdre son id dans la nouvelle ligne de check_book (customer_id)
+
+reservation_book
+    get
+        - now() < end_date 
+
+restauration_book
+    get
+        - resto.check.out !== null /
+        - resto.paid === false
+    insert
+        - check.out doit etre null au moment de l'ajout d'une nouvelle restauration
+        - paid === false (forcement)
+    update
+        - paid (false) -> true (slm par rule cooker)
+
+les ...book
+    - on ne peut pas modifier canceled_at sans closed_by
+    - canceled_at (null) -> date, closed_by (null) -> number , jamais l'inverse
+
+je veux ajouter des messages speciales si les contraites d'ajout / modifications ne sont pas respectés
+
+
+
+
+
+
+
+
+
+- mettre price dans la box de comment
+- option aussi
+- comment appartient a check_book et non a customer_book

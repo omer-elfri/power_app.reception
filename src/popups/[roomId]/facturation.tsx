@@ -1,43 +1,45 @@
 'use client'
 
+import React from "react";
 import { twMerge } from "tailwind-merge";
+import { useSharedRoom } from '.';
 import { useDataContext } from "../../hooks";
+
 import { formatPrice, getString } from "../../tools";
+import { getFrenchDate } from "../../tools/date";
+import BedRoom from "../../types/bedroom";
 
 import { AsideDiv } from "../../components/AsideDiv";
 import Caster from "../../components/Caster";
 import { FaPaypal } from "react-icons/fa";
-import { getFrenchDate } from "../../tools/date";
-import { useBedRoom } from ".";
-import BedRoom from "../../types/bedroom";
-import { CheckInType } from "../../types/types";
-import React from "react";
+import { MoveType } from "../../types/types";
 
 export type ListItem = {
-    tag: 'heb' | 'resto',
     date: Date,
     article: React.ReactNode,
     quantity: number,
     amount: number,
     total: number,
-    action?: React.ReactNode,
 };
 
-export default function FacturationTab({ className }: {
+export default function FacturationBox({ className }: {
     className?: string,
 }) {
-    const bedRoom = useBedRoom();
+    const bedRoom = useSharedRoom();
     const { restaurant_book } = useDataContext();
-    const gridStyle = "grid grid-cols-[40px_1fr_30px_55px_45px] gap-x-1 items-center [&>*]bg-red-400";
+    const gridStyle = "grid grid-cols-[40px_1fr_30px_55px_45px] items-center gap-x-1 [&>*]bg-red-400";
 
     const list: ListItem[] = React.useMemo(() => {
+        const hebInvoices = calculateInvoice(bedRoom);
+
+        if (!bedRoom.check_in) return [];
+
         return [
-            ...calculateInvoice(bedRoom)
+            ...hebInvoices
                 .map((invoice): ListItem => ({
-                    tag: 'heb',
                     date: invoice.from,
                     article: <p>
-                        <span className="text-[9px]">CH - </span>
+                        <span className="text-[9px]">CHAMBRE - </span>
                         <span className="text-black text-[11px]">
                             { invoice.roomIds.join(', ') }
                         </span>
@@ -46,21 +48,15 @@ export default function FacturationTab({ className }: {
                     amount: invoice.amount,
                     total: invoice.total,
                 })),
-            ...restaurant_book.list
-                .filter(resto => resto.customer_id === bedRoom.customer?.id)
-                .map((resto): ListItem => ({
-                    tag: 'resto',
-                    date: resto.created_date,
+            ...bedRoom.check_in?.restaurant.map((resto): ListItem => ({
+                    date: resto.created_at,
                     article: <p className="text-gray-900">{resto.article}</p>,
                     quantity: resto.quantity,
                     amount: resto.price,
                     total: resto.price * resto.quantity,
-                    action: <span className="text-[11px] uppercase">
-                        { resto.paid ? "payé" : "impayé" }
-                    </span>,
                 }) ),
         ];
-    }, [bedRoom, restaurant_book.list]);
+    }, [bedRoom, restaurant_book]);
 
     return (
         <AsideDiv title="Facturation" no_bar
@@ -83,12 +79,13 @@ export default function FacturationTab({ className }: {
                     <div key={id} className={twMerge("px-2 py-[5px] text-[11px] text-gray-600 border-b-1 \
                         border-gray-400/50 last:border-0 text-center", gridStyle)}>
                         <p className="">{getFrenchDate(item.date).slice(0,6)}</p>
-                        <div className="text-left ml-3 uppercase text-[10px]">{item.article}</div>
-                        <p className="text-gray-900">{getString(item.quantity)}</p>
+                        <div className="text-left ml-3 uppercase text-[9px] mt-[2px]">{item.article}</div>
+                        <p className={item.quantity === 0 ? "" : "text-gray-900"}>{getString(item.quantity)}</p>
                         <p className="">{formatPrice(item.amount)}</p>
-                        <p className="text-gray-900 text-[12px]">{formatPrice(item.total)}</p>
+                        <p className={ item.total === 0 ? "" : "text-gray-900 text-[12px]"}>{formatPrice(item.total)}</p>
                     </div>
-                )) }
+                ))
+            }
         </AsideDiv>
     );
 }
@@ -97,17 +94,8 @@ function Summary({ invoices, className }: {
     invoices: ListItem[],
     className?: string,
 }) {
-    const tsn = invoices
-        .filter(invoice => invoice.tag === 'heb')
-        .reduce((res, invoice) => {
-            const tax = invoice.amount < 20000 ? 500 :
-                invoice.amount < 100000 ? 1500 : 2500;
-            return res + tax * invoice.quantity;
-        }, 0);
     const totalPrice = invoices.reduce(
         (res, elem) => res + elem.total, 0);
-    const ht = (totalPrice - tsn) / 1.18;
-    const tva = ht * .18;
 
     const Bottom = React.useCallback(({ title, value, className, valueClassName }: {
         title: string,
@@ -129,9 +117,6 @@ function Summary({ invoices, className }: {
 
     return (
         <div className={twMerge("", className)}>
-            <Bottom title='TSN' value={tsn} />
-            <Bottom title='TVA' value={tva} />
-            <Bottom title='Total HT' value={ht} />
             <Bottom title='TOTAL TTC' value={totalPrice}
                 valueClassName="text-[14px] text-black" />
         </div>
@@ -156,8 +141,8 @@ function Summary({ invoices, className }: {
 
 
 function calculateInvoice(room: BedRoom.Type) {
-    if (!room.customer) return [];
-    const invoices = calculateInvoice2(room.customer.actions);
+    if (!room.check_in) return [];
+    const invoices = calculateInvoice2(room.check_in.history);
     const lastInvoice = invoices.last();
     if (!lastInvoice) return [];
 
@@ -182,7 +167,7 @@ type InvoiceType2 = {
     amount: number, quantity: number, total: number,
 }
 
-function calculateInvoice2(actions: CheckInType[]) {
+function calculateInvoice2(actions: MoveType[]) {
     const res: InvoiceType2[] = [];
     let amount: number | null = null;
     let roomId: BedRoom.Id | null = null;
@@ -201,14 +186,15 @@ function calculateInvoice2(actions: CheckInType[]) {
         .forEach(action => {
             if ('price' in action) amount = action.price;
             if ('room_id' in action) roomId = action.room_id;
-            console.log('action', action.status, amount, roomId)
             if (roomId === null || amount === null)
                 throw Error("Le prix ou la chambre n'est pas connue !");
 
             const lastRes = res.last();
             if (lastRes) lastRes.to = action.from;
 
-            if (lastRes && lastRes.amount === amount) {
+            if (lastRes &&
+                lastRes.amount === amount &&
+                lastRes.roomIds[0] === roomId) {
                 if (!lastRes.roomIds.includes(roomId))
                     lastRes.roomIds.push(roomId);
             } else {
@@ -230,7 +216,6 @@ function calculateInvoice2(actions: CheckInType[]) {
         return date;
     })();
 
-    console.log("res", res)
     return res;
 }
 

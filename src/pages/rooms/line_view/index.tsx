@@ -1,67 +1,131 @@
-'use client'
-
 import { twMerge } from "tailwind-merge";
+
+import { useDataContext } from "../../../hooks";
 import { useVisual } from "../../../hooks/useVisual";
+import { useAnalysis } from "../../../hooks/useAnalysis";
+
+import { formatPrice } from "../../../tools";
+import { getHour } from "../../../tools/date";
+import { CheckType, MoveType, TypeWithTrace } from "../../../types/types";
 import BedRoom from "../../../types/bedroom";
 
-import SectionBox, { Title } from "../../../components/SectionBox";
-import RoomLine from "./RoomLine";
-import NoElem from "../../../components/NoElem";
-import { BiBed } from "react-icons/bi";
+type Y = TypeWithTrace<CheckType> & {
+    reduce: number,
+    price: number,
+};
 
-const gridStyle = "grid grid-cols-[30px_80px_40px_1fr_80px_1fr_60px_20px] items-center gap-x-3 px-2";
+type R = BedRoom.Type & {
+    c: Y | null
+}
 
-export default function LineView({ roomStages, className }: {
-    roomStages: [string, BedRoom.Type[]][],
+export default function LineView({ rooms, className }: {
+    rooms: BedRoom.Type[],
     className?: string,
 }) {
     const { addPopup } = useVisual();
+    const { bedRooms } = useAnalysis();
+    const { check_book } = useDataContext();
+    const colStyle = "border-1 border-gray-500 px-2 py-1"
+        .split(' ').map(s => `[&_th,&_td]:${s}`).join(' ');
+
+    const getPrice = (histories: MoveType[]) => {
+        return [...histories]
+            .sort((a, b) => a.date.getTime() - b.date.getTime())
+            .reduce((res, action) => ('price' in action) ? action.price : res, 0);
+    }
+
+    const today = new Date();
+    if (today.getHours() < 6)
+        today.setDate(today.getDate() - 1);
+    today.setHours(15, 0, 0, 0);
+    
+    const todayGoneCustomers: Y[] = check_book.list
+        .filter(check => !check.out_at ||
+            check.out_at.getTime() > today.getTime())
+        .map(check => {
+            const room = bedRooms[check.room_id];
+            const price = getPrice(check.history);
+            const normalPrice = room.category.price;
+            return ({ ...check,
+                reduce: (normalPrice > price) ?
+                    normalPrice - price : 0,
+                price: Math.max(normalPrice, price),
+            });
+        });
+
+    const customers: R[] = rooms.map(room => {
+        const t = todayGoneCustomers
+            .filter(c => c.room_id === room.id);
+        if (t.length) return t
+            .map<R>(c => ({ ...room, c, }));
+        return [{ ...room, c: null, }];
+    }).flatMap(room => room);
+
+    if (customers[0]?.c) {
+        const r = new Date();
+        r.setDate(r.getDate()-1);
+        customers[0].c.created_at = r;
+    }
+
+    const total = todayGoneCustomers.reduce((res1, elem) => res1 + elem.price, 0);
+    const reduc = todayGoneCustomers.reduce((res1, elem) => res1 + elem.reduce, 0);
 
     return (
-        <div className={twMerge("flex flex-col gap-3", className)}>
+        <table className={twMerge("text-center text-[12px] [&_th,&_td]:py-40", colStyle, className)}>
 
-            <SectionBox className="py-2 bg-white"
-                subClassName={twMerge("font-bold text-[12px] text-center", gridStyle)}>
-                <span>CH</span>
-                <span>Catégorie</span>
-                <span>Power</span>
-                <span>Vallet</span>
-                <span>Entretien</span>
-                <span>Client</span>
-                <span>État</span>
-                <span>!</span>
-            </SectionBox>
+            <thead className="uppercase">
+                <tr>
+                    <th className="">CH</th>
+                    <th>Heure</th>
+                    <th>Nom et prénoms</th>
+                    <th>Desc</th>
+                    <th>Remise</th>
+                    <th>Montant</th>
+                </tr>
+            </thead>
 
-            <NoElem list={roomStages}
-                Icon={BiBed} size={60} text="Aucune correspondance"
-                className="p-2 h-100 text-[13px]">
-                
-                { roomStages.map(([stage, rooms]) => (
-                    <div key={stage} className="flex flex-col gap-3">
-
-                        <Title className="border-1 border-gray-400/50 shadow-md px-5 py-2 rounded-sm bg-blue-100/30"
-                            right={`${rooms.length} chambres`}>{stage}
-                        </Title>
-
-                        <SectionBox className="py-1" subClassName="py-0">
-                            {/* <Title bar right={`${rooms.length} chambres`}>{stage}</Title> */}
-
-                            <div className="flex flex-col">
-                                { rooms.map(room => (
-                                    <div key={room.id} className={twMerge("shadow last:shadow-none cursor-pointer hover:bg-blue-200/20 py-1",
-                                        (room.connected || true) ? "" : "opacity-50")} onClick={()=>addPopup(['ROOM', room.id])}>
-                                        <RoomLine room={room} className={twMerge("[&>*]bg-red-400 \
-                                            hover:scale-98 animate-1 transition-transform duration-500 ease-in-out py-2", gridStyle)}
-                                        />
-                                    </div>
-                                )) }
-                            </div>
-                        </SectionBox>
-
-                    </div>
+            <tbody className="">
+                { customers.map((room, n) => (
+                    <tr key={n} className="font-bold">
+                        <td>
+                            <span onClick={() => addPopup(['ROOM', room.id])}
+                                className="a">{room.id}
+                            </span>
+                        </td>
+                        { room.c ? <>
+                            { (room.c.created_at.getDate() === new Date().getDate())
+                                ? <td>{getHour(room.c.created_at)}</td>
+                                : <td>{getHour(room.c.created_at)}</td> }
+                            <td className="text-[13px]">{room.c.customer.name}</td>
+                            <td>{room.c.description}</td>
+                            <td>{formatPrice(room.c.reduce)}</td>
+                            <td className="text-[13px]">{formatPrice(room.c.price)}</td>
+                        </> : <><td/><td/><td/><td/><td/></> }
+                    </tr>
                 )) }
+            </tbody>
 
-            </NoElem>
-        </div>
+            <tfoot className="font-bold">
+                <tr><td colSpan={6}>
+                    <div className="flex justify-between">
+                        <span>Total</span>
+                        <span className="text-[13px] text-gray-800">{total}</span>
+                    </div>
+                </td></tr>
+                <tr><td colSpan={6}>
+                    <div className="flex justify-between">
+                        <span>Remise</span>
+                        <span className="text-[12px] text-gray-700">{reduc}</span>
+                    </div>
+                </td></tr>
+                <tr><td colSpan={6}>
+                    <div className="flex justify-between">
+                        <span>À Payer</span>
+                        <span className="text-[14px] text-black">{ total - reduc }</span>
+                    </div>
+                </td></tr>
+
+            </tfoot>
+        </table>
     );
 }

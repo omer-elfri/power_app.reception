@@ -20,7 +20,8 @@ export default function PageTitle({ className, children }: {
     const { addPopup } = useVisual();
 
     return (
-        <div className={twMerge("flex flex-row justify-between items-center gap-3 pt-5 pb-2 sticky top-0 bg-white/70 backdrop-blur-md z-30", className)}>
+        <div className={twMerge("flex flex-row justify-between items-center gap-3 \
+            pt-5 pb-2 sticky top-0 bg-white/70 backdrop-blur-md z-30", className)}>
 
             <div className="flex flex-row items-center gap-2">
                 <img width={30} height={30} src="/power_icon.png" alt="" />

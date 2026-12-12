@@ -2,15 +2,15 @@
 
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { getString } from "../tools";
+import { getString } from "../../tools";
 
-import { useDataContext } from "../hooks";
-import { useVisual } from "../hooks/useVisual";
-import { useAnalysis } from "../hooks/useAnalysis";
+import { useDataContext } from "../../hooks";
+import { useVisual } from "../../hooks/useVisual";
+import { useAnalysis } from "../../hooks/useAnalysis";
 
-import { CloseBtn, PopupBody } from ".";
-import { Title } from "../components/SectionBox";
-import OngletDiv, { OngletType } from "../components/OngletTab";
+import { CloseBtn, PopupBody } from "..";
+import { Title } from "../../components/SectionBox";
+import OngletDiv, { OngletType } from "../../components/OngletTab";
 
 export const itemIds = ['BEDROOM', 'CLEANING', 'RESERVATION', 'RESTAURANT'] as const;
 export type ItemId = typeof itemIds[number];
@@ -21,7 +21,7 @@ export default function ItemPopup({ onglet, className, subClassName, children }:
   subClassName?: string,
   children: (searchtext: string) => React.ReactNode,
 }) {
-  const { reservation_book, restaurant_book } = useDataContext();
+  const { restaurant_book } = useDataContext();
   const { switchPopup } = useVisual();
   const { analysis } = useAnalysis();
   const [searchText, setSearchText] = React.useState("");
@@ -33,13 +33,13 @@ export default function ItemPopup({ onglet, className, subClassName, children }:
     tabStyle: "bg-white text-black",
   },{
     key: 'CLEANING',
-    value: "Néttoyage",
-    rightIcon: getString(analysis.cleaning.total.length),
+    value: "Entretien",
+    rightIcon: getString(analysis.cleaning.length),
     tabStyle: "bg-white text-black",
   },{
     key: 'RESERVATION',
     value: "Réservations",
-    rightIcon: getString(reservation_book.list.length),
+    rightIcon: getString(analysis.booked.length),
     tabStyle: "bg-white text-black",
   },{
     key: 'RESTAURANT',

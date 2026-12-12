@@ -22,7 +22,7 @@ export default function CheckMove({ room:bedRoom, className }: {
             <label className="flex-1">Changer de CH</label>
 
             <MyButton onClick={() => addPopup(['MOVE_ROOM', bedRoom.id])}
-                disabled={bedRoom.customer && analysis.free.length === 0 || !bedRoom.customer && analysis.solded.length === 0}
+                disabled={bedRoom.check_in && analysis.free.length === 0 || !bedRoom.check_in && analysis.solded.length === 0}
                 className="!py-1 bg-yellow-700/10 text-yellow-700 border-1 border-yellow-700 self-end !text-[10px]"
             >Déplacer</MyButton>
 

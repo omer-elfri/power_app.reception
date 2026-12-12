@@ -2,10 +2,10 @@
 
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { useAnalysis } from "../../hooks/useAnalysis";
-import BedRoom from "../../types/bedroom";
+import { useAnalysis } from "../../../hooks/useAnalysis";
+import BedRoom from "../../../types/bedroom";
 
-import ItemPopup from "../items";
+import ItemPopup from "..";
 import RoomTable from "./table";
 import RoomFilter from "./filter";
 import RoomIssues from "./solded";

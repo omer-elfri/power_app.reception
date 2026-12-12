@@ -1,5 +1,5 @@
 import { twMerge } from "tailwind-merge";
-import { useBedRoom } from "..";
+import { useSharedRoom } from '..';
 import { useVisual } from "../../../hooks/useVisual";
 import { useRequest } from "../../../hooks/useRequest";
 import { useAnalysis } from "../../../hooks/useAnalysis";
@@ -19,8 +19,8 @@ export default function CheckInfos({ room:bedRoom, canSubmit, className }: {
     canSubmit?: boolean,
     className?: string,
 }) {
-    bedRoom ??= useBedRoom();
-    if (!bedRoom.customer) return null;
+    bedRoom ??= useSharedRoom();
+    if (!bedRoom.check_in) return null;
 
     return (
         <AsideDiv title="Informations client"
@@ -29,18 +29,18 @@ export default function CheckInfos({ room:bedRoom, canSubmit, className }: {
             className={twMerge("", className)} subClassName="gap-3">
 
             <div className="grid grid-cols-[1fr_auto_1fr] gap-x-3 gap-y-2">
-                <LabelValue label="Date">{getFrenchDate(bedRoom.customer.created_date)}</LabelValue>
+                <LabelValue label="Date">{getFrenchDate(bedRoom.check_in.created_at)}</LabelValue>
                 <div className="row-span-3 h-full border-r-1 border-gray-400" />
-                <LabelValue label="Heure">{getHour(bedRoom.customer.created_date)}</LabelValue>
-                <LabelValue label="Sexe">{bedRoom.customer.sexe === "Mme" ? "Femme" : "Homme"}</LabelValue>
-                <LabelValue label="Téléphone">{bedRoom.customer.tel || "..."}</LabelValue>
-                <LabelValue label="Client">{bedRoom.customer.sexe} {bedRoom.customer.name.toUpperCase()}</LabelValue>
-                <LabelValue label="Ville">{bedRoom.customer.town || "..."}</LabelValue>
+                <LabelValue label="Heure">{getHour(bedRoom.check_in.created_at)}</LabelValue>
+                <LabelValue label="Sexe">{bedRoom.check_in.customer.sexe === "Mme" ? "Femme" : "Homme"}</LabelValue>
+                <LabelValue label="Client" valueClassName="uppercase">{bedRoom.check_in.customer.name}</LabelValue>
+                <LabelValue label="Ville">{bedRoom.check_in.customer.town || "..."}</LabelValue>
+                <LabelValue label="Téléphone">{bedRoom.check_in.customer.tel || "..."}</LabelValue>
             </div>
-            { (bedRoom.customer.description?.length ?? 0) > 0 && (
+            { (bedRoom.check_in.description?.length ?? 0) > 0 && (
                 <div className="pt-2 border-t-1 border-gray-500/50">
                     <LabelValue label="Informations supplémentaires" className="flex-wrap min-h-10 ">
-                        { bedRoom.customer.description }
+                        { bedRoom.check_in.description }
                     </LabelValue>
                 </div>
             ) }
@@ -65,8 +65,8 @@ function SubmitSide({ room:bedRoom, className }: {
 
             <MyButton
                 disabled={
-                    bedRoom.customer && analysis.free.length === 0 ||
-                    !bedRoom.customer && analysis.solded.length === 0 }
+                    bedRoom.check_in && analysis.free.length === 0 ||
+                    !bedRoom.check_in && analysis.solded.length === 0 }
                 className="!py-1 !px-2 bg-yellow-700/10 text-yellow-700 border-1 border-yellow-700 !text-[10px]"
                 onClick={() => addPopup(['MOVE_ROOM', bedRoom.id])}
             >Déplacer</MyButton>

@@ -1,13 +1,13 @@
-import { FilterOption } from "../popups/bedroom";
+import { FilterOption } from "../popups/items/bedroom";
 import BedRoom from "./bedroom";
 
 export type State<T> = React.Dispatch<React.SetStateAction<T>>;
 
-export type TypeWithId<T> = T & { id: string };
+export type Map<T, K extends PropertyKey=Id> = Record<K, T>;
+
+export type TypeWithId<T = Object> = T & { id: number | string };
 
 export type Id = number;
-
-export type Map<T, K extends PropertyKey=Id> = Record<K, T>;
 
 export type Sex = 'Mr' | 'Mme';
 
@@ -42,9 +42,13 @@ export type PopupType =
     [ 'VALLET', BedRoom.Id ] ;
 
 
-const tables = [
-    'bedroom_table', 'bedroom_ctg_table', 'employer_table', 'issue_book',
-    'cleaning_book', 'customer_book', 'reservation_book', 'restaurant_book',
+export const tableIds = [
+    'employer_table',
+    'bedroom_table', 'bedroom_ctg_table', 'issue_book',
+    'check_book', 'customer_list', 'restaurant_book',
+    'cleaning_book',
+    'reservation_book',
 ] as const;
 
-export type TableId = typeof tables[number];
+export type TableId = typeof tableIds[number];
+

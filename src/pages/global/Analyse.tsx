@@ -15,7 +15,7 @@ export default function AnalyseSection({ className }: {
   const data = [
     { label: 'Vendues',
       color: colors.sold,
-      value: bedRoomTab.filter(room => room.customer).length,
+      value: bedRoomTab.filter(room => room.check_in).length,
     },
     { label: 'Réservées',
       color: colors.coming,
@@ -32,7 +32,7 @@ export default function AnalyseSection({ className }: {
     },
     { label: 'Disponibles',
       color: '#8997aa30',
-      value: bedRoomTab.filter(room => !room.customer).length,
+      value: bedRoomTab.filter(room => !room.check_in).length,
     },
   ];
 

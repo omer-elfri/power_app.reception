@@ -1,13 +1,13 @@
 'use client';
 
 import { twMerge } from "tailwind-merge";
-import BedRoom from "../../types/bedroom";
+import BedRoom from "../../../types/bedroom";
 import React from "react";
-import { getString, normalizeSearch } from "../../tools";
+import { getString, normalizeSearch } from "../../../tools";
 import { FilterOption } from ".";
-import { AsideDiv } from "../../components/AsideDiv";
-import { useVisual } from "../../hooks/useVisual";
-import { useAnalysis } from "../../hooks/useAnalysis";
+import { AsideDiv } from "../../../components/AsideDiv";
+import { useVisual } from "../../../hooks/useVisual";
+import { useAnalysis } from "../../../hooks/useAnalysis";
 
 export default function RoomFilter({ searchText, status, rooms, className, setRoomFiltered }: {
   searchText: string,
@@ -22,8 +22,8 @@ export default function RoomFilter({ searchText, status, rooms, className, setRo
   const bedRoomFiltered = React.useMemo<BedRoom.Type[]>(() => {
     return rooms.filter(room => {
       const tab = [
-        room.id, room.name,
-        room.customer?.name,
+        room.id,
+        room.check_in?.customer.name,
         room.clean?.valet?.name,
       ].filter(elem => !!elem);
 
@@ -35,10 +35,10 @@ export default function RoomFilter({ searchText, status, rooms, className, setRo
 
   const analysis: { [k in FilterOption]: BedRoom.Type[] } = React.useMemo(() => ({
     'powered': bedRoomFiltered.filter(room => !!room.power),
-    'solded': bedRoomFiltered.filter(room => !!room.customer),
+    'solded': bedRoomFiltered.filter(room => !!room.check_in),
     'booked': bedRoomFiltered.filter(room => !!room.booked),
     'cleaning': bedRoomFiltered.filter(room => !!room.cleaning),
-    'free': bedRoomFiltered.filter(room => !room.customer),
+    'free': bedRoomFiltered.filter(room => !room.check_in),
     'issue': bedRoomFiltered.filter(room => room.issues.length > 0 || isObsolet(room.id)),
   }), [bedRoomFiltered]);
 

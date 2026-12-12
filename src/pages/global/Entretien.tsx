@@ -2,12 +2,11 @@
 
 import { twMerge } from "tailwind-merge";
 import { useDataContext } from "../../hooks";
-import { TypeWithTrace } from "../../hooks/useBook";
 import { useVisual } from "../../hooks/useVisual";
 import { useRequest } from "../../hooks/useRequest";
 
 import { colors } from "../../types";
-import { CleanType } from "../../types/types";
+import { CleanType, TypeWithTrace } from "../../types/types";
 import { getDuration, getFrenchDateTime } from "../../tools/date";
 import { getString } from "../../tools";
 
@@ -20,18 +19,12 @@ export default function EntretienSection({ className }: {
   className?: string,
 }) {
   const { addPopup, } = useVisual();
-  const { cleaning_book } = useDataContext();
+  const { clean_book } = useDataContext();
   const { clean_done } = useRequest();
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  yesterday.setHours(18, 0, 0, 0);
+  const today = new Date();
 
-
-  const todayCleaning = cleaning_book.list.filter(
-    clean => !clean.done ||
-      clean.created_date.getTime() > yesterday.getTime() ||
-      clean.done?.getTime() > yesterday.getTime()
-  ).slice(0,15);
+  const todayCleaning = clean_book.list.filter(clean => !clean.done_at ||
+    clean.created_at.getDate() > today.getDate() );
 
   return (
     <SectionBox className={twMerge("max-h-[650px]", className)}
@@ -46,27 +39,26 @@ export default function EntretienSection({ className }: {
                   onClick={() => addPopup(['ROOM', clean.room_id])}>
 
                   <td className="text-[11px] font-bold min-w-9">
-                    { getFrenchDateTime(clean.created_date) }
+                    { getFrenchDateTime(clean.created_at) }
                   </td>
 
                   <td className={twMerge("text-[12px] font-bold text-black group-hover:text-green-900 \
-                    group-hover:scale-105", clean.cancel_date ? "line-through" : "")}>{clean.room_id}
+                    group-hover:scale-105", clean.canceled_at ? "line-through" : "")}>{clean.room_id}
                   </td>
 
                   <td><CleanStatus clean={clean} /></td>
 
                   <td className={twMerge("text-[11px] line-clamp-2 font-bold flex-1",
-                    clean.cancel_date ? "line-through" : "")}>{ clean.valet?.name || "..." }
+                    clean.canceled_at ? "line-through" : "")}>{ clean.valet?.name || "..." }
                   </td>
 
                   <td className="text-[11px] font-bold">{
-                    clean.done ? getDuration(clean.created_date, clean.done) :
-                    clean.cancel_date ? getDuration(clean.created_date, clean.cancel_date) :
+                    clean.done_at ? getDuration(clean.created_at, clean.done_at) :
+                    clean.canceled_at ? getDuration(clean.created_at, clean.canceled_at) :
                     <span className="text-blue-800 a" onClick={e => {
                       e.stopPropagation();
                       clean_done(clean.room_id);
                     }}>done</span> }
-                    {/* "..."} */}
                   </td>
 
                 </tr>
@@ -84,8 +76,8 @@ export function CleanStatus({ clean }: {
 }) {
   return (
     <div className="w-[6px] rounded-full aspect-square mt-[5px]"
-      style={{ backgroundColor: clean.done ? colors.cleaning :
-        clean.cancel_date ? "#f00" : "#6666" }}
+      style={{ backgroundColor: clean.done_at ? colors.cleaning :
+        clean.canceled_at ? "#f00" : "#6666" }}
     />
   )
 }

@@ -8,10 +8,9 @@ import { getFrenchDate, getHour } from "../../tools/date";
 import { AsideDiv } from "../../components/AsideDiv";
 import Caster from "../../components/Caster";
 import { MdBedtime } from "react-icons/md";
-import { FiArrowDownRight, FiArrowUpRight } from "react-icons/fi";
+import { FiArrowUpRight } from "react-icons/fi";
 import { IoArrowUpOutline } from "react-icons/io5";
-import { useBedRoom } from ".";
-import { CheckInType } from "../../types/types";
+import { useSharedRoom } from '.';
 import BedRoom from "../../types/bedroom";
 
 const status = {
@@ -27,25 +26,20 @@ const status = {
         icon: <FiArrowUpRight className="text-purple-800" />,
         value: "Mis à jour",
     },
-    'CHECK_OUT': {
-        icon: <FiArrowDownRight className="text-red-800" />,
-        value: "Départ",
-    },
 }
 
 export default function HebergmentBox({ className }: {
-    actions?: CheckInType[],
     className?: string,
 }) {
-    const bedRoom = useBedRoom();
-    const actions = [...(bedRoom.customer?.actions ?? [])]
+    const bedRoom = useSharedRoom();
+    const actions = [...(bedRoom.check_in?.history ?? [])]
         .sort( (a, b) => a.date.getTime() - b.date.getTime() );
     const gridStyle = "grid grid-cols-[50px_40px_40px_15px_1fr_70px] items-center gap-x-1 \
         text-center px-2 py-[5px] text-[11px] text-gray-600 border-gray-400/50";
     let roomId: BedRoom.Id | null = null;
 
     return (
-        <AsideDiv title="Historique Hébergement" no_bar
+        <AsideDiv title="Hébergement" no_bar
             icon={<MdBedtime size={15} className="text-gray-500/50" />}
             right={<Caster color={colors.restaurant} value={['BEDROOM']} />}
             className={twMerge("", className)} subClassName="gap-0">

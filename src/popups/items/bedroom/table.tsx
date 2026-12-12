@@ -2,16 +2,16 @@
 
 import React from "react";
 import { twMerge } from "tailwind-merge";
-import { useVisual } from "../../hooks/useVisual";
-import { useAnalysis } from "../../hooks/useAnalysis";
-import { colors } from "../../types";
-import BedRoom from "../../types/bedroom";
-import { getFrenchDate } from "../../tools/date";
+import { useVisual } from "../../../hooks/useVisual";
+import { useAnalysis } from "../../../hooks/useAnalysis";
+import { colors } from "../../../types";
+import BedRoom from "../../../types/bedroom";
+import { getFrenchDate } from "../../../tools/date";
 
-import RoomStatus from "../../components/RoomStatus";
-import NoElem from "../../components/NoElem";
-import { AsideDiv } from "../../components/AsideDiv";
-import { PersonSex2 } from "../../components/PersonSex";
+import RoomStatus from "../../../components/RoomStatus";
+import NoElem from "../../../components/NoElem";
+import { AsideDiv } from "../../../components/AsideDiv";
+import { PersonSex2 } from "../../../components/PersonSex";
 
 import { IoWarning } from "react-icons/io5";
 import { GiBroom } from "react-icons/gi";
@@ -75,7 +75,7 @@ function RoomLine({ room:bedRoom, className }: {
       className={twMerge("cursor-pointer hover:bg-blue-300/10 text-gray-600 border-b-[1px] border-gray-400/30 \
         hover:[&>*]:scale-95 [&>*]:animate-1 [&>*]:transition-transform [&>*]:duration-200 [&>*]:ease-in-out", className)}>
 
-      <span className="text-black">{bedRoom.name}</span>
+      <span className="text-black">{bedRoom.id}</span>
 
       <div className="flex items-center justify-center">
         <HiLightningBolt className={twMerge("", bedRoom.power ? "text-yellow-500" : "text-gray-500/50")} />
@@ -86,14 +86,15 @@ function RoomLine({ room:bedRoom, className }: {
       </div>
 
       <div className="flex flex-row justify-center items-center gap-3 text-[11px]">
-        { bedRoom.customer ?
-          <PersonSex2 size={13} sexe={bedRoom.customer.sexe} color={colors.sold}>
-            { bedRoom.customer.name.toUpperCase() }
+        { bedRoom.check_in ?
+          <PersonSex2 size={13} color={colors.sold}
+            sexe={bedRoom.check_in.customer.sexe}>
+            { bedRoom.check_in.customer.name.toUpperCase() }
           </PersonSex2>
 
         : bedRoom.booked ? <>
           <FaCalendarAlt color={colors.coming} />
-          <span>{ bedRoom.booked.name.toUpperCase() }</span>
+          <span>{ bedRoom.booked.customer.name.toUpperCase() }</span>
         </>
 
         : bedRoom.cleaning ? <>
@@ -101,9 +102,9 @@ function RoomLine({ room:bedRoom, className }: {
           <span>{bedRoom.cleaning.valet?.name || "..."}</span>
         </>
 
-        : bedRoom.clean?.done ? <>
+        : bedRoom.clean?.done_at ? <>
           <GiBroom className="text-gray-600/50" />
-          <span className="text-gray-800/60">{getFrenchDate(bedRoom.clean.done)}</span>
+          <span className="text-gray-800/60">{getFrenchDate(bedRoom.clean.done_at)}</span>
         </>
         
         : null }
